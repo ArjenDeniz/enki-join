@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { AUDIENCE, createHall, seatAt } from '../hall/createHall.js'
 import { audience, chapters, labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
+import { playSound } from '../sounds.js'
 import PixelIcon from './PixelIcon.vue'
 import ReactionButtons from './ReactionButtons.vue'
 
@@ -51,14 +52,19 @@ function talk(b) {
 }
 function sneakOut() {
   hall.startle()
+  playSound('shush')
   say({ text: labels.shush, x: 26, y: 31, below: true })
 }
+
+function clap() { hall.clap(); playSound('clap') }
+function wave() { hall.wave(); playSound('wave') }
 
 function startCountdown() {
   if (count.value) return
   props.film.held.countdown = true
   hall?.countdown(true)
   count.value = COUNT_FROM
+  playSound('projector')
   countTimer = setInterval(() => {
     if (document.hidden) return
     count.value--
@@ -128,7 +134,7 @@ onUnmounted(() => {
     <div role="status">
       <p v-if="bubble" class="bubble" :class="{ below: bubble.below }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
     </div>
-    <ReactionButtons @clap="hall.clap()" @wave="hall.wave()" />
+    <ReactionButtons @clap="clap" @wave="wave" />
   </div>
 </template>
 

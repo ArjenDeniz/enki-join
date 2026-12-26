@@ -1,0 +1,22 @@
+/* The few Enki design values this page needs. */
+:root {
+  --magenta: #e63946;
+  --navy: #1d3557;
+  --sun: #fcbf49;
+  --aqua: #a8dadc;
+  --off: #f1faee;
+  --char: #2b2d42;
+
+  --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pixel: "Pixelify Sans", var(--text);
+
+  --radius-sm: 15px;
+  --radius-md: 20px;
+  --radius-pill: 100px;
+
+  --panel: color-mix(in srgb, var(--char) 70%, var(--navy));
+  --button: color-mix(in srgb, var(--off) 14%, transparent);
+  --button-line: color-mix(in srgb, var(--off) 30%, transparent);
+  --shadow: 0 10px 30px color-mix(in srgb, var(--navy) 45%, transparent);
+  --quick: 0.2s ease;
+}

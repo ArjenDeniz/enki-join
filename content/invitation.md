@@ -8,13 +8,12 @@ play: Play
 pause: Pause
 previous: Previous
 next: Next
-lights dim: Dim the lights
-lights up: Lights up
 clap: Clap
 wave: Start a wave
 blob: Audience blob
 projector: Projector
 exit lamp: Exit lamp
+exit sign: EXIT
 shush: Shh! The film isn't over yet.
 hall description: A pixel-art cinema. The text plays on the screen while little blobs watch from their seats. The full text is right below.
 console: Hi! You looked under the hood. Two things in the hall can be clicked, and nobody told you which. Tell us if you find them.

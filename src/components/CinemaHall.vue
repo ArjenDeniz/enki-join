@@ -6,11 +6,12 @@ import { reducedMotion } from '../motion.js'
 import PixelIcon from './PixelIcon.vue'
 import ReactionButtons from './ReactionButtons.vue'
 
+const COUNT_FROM = 3
+
 const props = defineProps({ film: { type: Object, required: true } })
 
 const canvas = ref(null)
 const root = ref(null)
-const dim = ref(false)
 const count = ref(0)
 const bubble = ref(null)
 let hall, countTimer, bubbleTimer, resizer
@@ -37,8 +38,6 @@ const blobs = AUDIENCE.map((seat, i) => {
   return { seat, row, line: audience[i % audience.length], x: ((x + 8) / 320) * 100, y: ((y + 6) / 200) * 100 }
 })
 
-function setLights(on) { dim.value = on; hall.dim(on) }
-
 function say(next) {
   clearTimeout(bubbleTimer)
   bubble.value = next
@@ -52,15 +51,16 @@ function talk(b) {
 }
 function sneakOut() {
   hall.startle()
-  say({ text: labels.shush, x: 26, y: 40, below: true })
+  say({ text: labels.shush, x: 26, y: 31, below: true })
 }
 
 function startCountdown() {
   if (count.value) return
   props.film.held.countdown = true
-  hall.countdown(true)
-  count.value = 5
+  hall?.countdown(true)
+  count.value = COUNT_FROM
   countTimer = setInterval(() => {
+    if (document.hidden) return
     count.value--
     if (count.value) return
     clearInterval(countTimer)
@@ -68,9 +68,18 @@ function startCountdown() {
     props.film.held.countdown = false
   }, 1000)
 }
+// The film opens with a countdown. It starts before the hall is drawn, so the number is the first thing on the screen.
+if (!reducedMotion) startCountdown()
+
+// Playing it again from the end starts like the first time.
+function playOrPause() {
+  const again = props.film.ended
+  props.film.toggle()
+  if (again) startCountdown()
+}
 
 // While the film plays, the lights go down and everyone watches the screen.
-function followFilm(playing) { hall.watch(playing); setLights(playing) }
+function followFilm(playing) { hall.watch(playing); hall.dim(playing) }
 watch(() => props.film.playing, followFilm)
 
 const onVisibility = () => hall.run(!document.hidden)
@@ -78,6 +87,7 @@ onMounted(() => {
   hall = createHall(canvas.value, { still: reducedMotion })
   hall.run(true)
   followFilm(props.film.playing)
+  hall.countdown(count.value > 0)
   document.addEventListener('visibilitychange', onVisibility)
   resizer = new ResizeObserver(fitScreen)
   resizer.observe(root.value)
@@ -104,7 +114,7 @@ onUnmounted(() => {
         </div>
       </Transition>
     </div>
-    <button v-if="!reducedMotion" type="button" class="bare play" :aria-label="film.playing ? labels.pause : labels.play" @click="film.toggle()">
+    <button v-if="!reducedMotion" type="button" class="bare play" :aria-label="film.playing ? labels.pause : labels.play" @click="playOrPause">
       <PixelIcon :name="film.playing ? 'pause' : 'play'" />
     </button>
 
@@ -113,12 +123,12 @@ onUnmounted(() => {
       :style="{ left: `${b.x}%`, top: `${b.y}%` }" :aria-label="`${labels.blob} ${i + 1}`" @click="talk(b)"
     />
     <button type="button" class="bare spot projector" :aria-label="labels.projector" @click="startCountdown" />
-    <button type="button" class="bare spot exit" :aria-label="labels['exit lamp']" @click="sneakOut" />
+    <button type="button" class="bare spot exit" :aria-label="labels['exit lamp']" @click="sneakOut">{{ labels['exit sign'] }}</button>
 
     <div role="status">
       <p v-if="bubble" class="bubble" :class="{ below: bubble.below }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
     </div>
-    <ReactionButtons :dim="dim" @lights="setLights(!dim)" @clap="hall.clap()" @wave="hall.wave()" />
+    <ReactionButtons @clap="hall.clap()" @wave="hall.wave()" />
   </div>
 </template>
 
@@ -162,7 +172,8 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
 .spot { min-height: 24px; min-width: 24px; transform: translate(-50%, -50%) !important; }
 .blob { height: 9%; width: 5.6%; }
 .projector { height: 10%; left: 50%; top: 93.5%; width: 6%; }
-.exit { height: 8%; left: 6.6%; top: 36.5%; width: 8%; }
+/* The hall draws the red sign, this puts the word on it. */
+.exit { color: var(--off); font: 500 2.5cqw/1 var(--pixel); height: 6%; justify-content: center; left: 7.8125%; top: 26%; width: 8.125%; }
 
 .bubble {
   background: var(--off);

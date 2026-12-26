@@ -2,7 +2,7 @@
 // The build runs this too, so a missing label stops the build instead of reaching visitors.
 const LABELS = [
   'page title', 'page description', 'closing line', 'email', 'email button', 'play', 'pause', 'previous', 'next',
-  'lights dim', 'lights up', 'clap', 'wave', 'blob', 'projector', 'exit lamp', 'shush',
+  'clap', 'wave', 'blob', 'projector', 'exit lamp', 'exit sign', 'shush',
   'hall description', 'console',
 ]
 

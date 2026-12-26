@@ -1,16 +1,14 @@
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { labels } from '../invitation.js'
 import PixelIcon from './PixelIcon.vue'
 
-const props = defineProps({ dim: Boolean })
-const emit = defineEmits(['lights', 'clap', 'wave'])
+const emit = defineEmits(['clap', 'wave'])
 
-const reactions = computed(() => [
-  { event: 'lights', icon: props.dim ? 'bulb' : 'bulbLit', label: props.dim ? labels['lights up'] : labels['lights dim'] },
+const reactions = [
   { event: 'clap', icon: 'clap', label: labels.clap },
   { event: 'wave', icon: 'wave', label: labels.wave },
-])
+]
 
 // Touch has no hover, so a tap shows the label for a moment.
 const tapped = ref(null)

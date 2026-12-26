@@ -39,13 +39,19 @@ export function createHall(canvas, { still }) {
     rect(0, 0, W, 4, deep)
     for (let x = 2; x < 52; x += 13) rect(x, 8, 9, 62, wallPanel)
     for (let x = 271; x < W; x += 13) rect(x, 8, 9, 62, wallPanel)
-    rect(19, 18, 12, 12, sun, 0.18); rect(22, 21, 6, 6, sun, 0.35); rect(24, 23, 2, 2, sun) // wall lamp
+    drawWallLamp()
     rect(0, 76, W, H - 76, floor)
     rect(148, 76, 24, H - 76, aisle)
     for (let y = 98; y < H; y += 19) { rect(149, y, 1, 1, sun); rect(170, y, 1, 1, sun) }
     rect(40, 68, 240, 9, stage)
     rect(40, 68, 240, 1, mix(stage, aqua, 0.35))
     rect(SCREEN.x - 2, SCREEN.y - 2, SCREEN.w + 4, SCREEN.h + 4, deep)
+  }
+
+  // Glows while the lights are up. When they go down only the empty glass is left.
+  function drawWallLamp() {
+    if (state.dim) { rect(22, 21, 6, 6, mix(navy, aqua, 0.4)); rect(23, 22, 4, 4, deep); return }
+    rect(19, 18, 12, 12, sun, 0.18); rect(22, 21, 6, 6, sun, 0.35); rect(24, 23, 2, 2, sun)
   }
 
   function drawCurtains() {
@@ -135,10 +141,10 @@ export function createHall(canvas, { still }) {
   }
 
   function drawExit() {
-    rect(9, 66, 24, 14, magenta, 0.25)
-    rect(12, 69, 18, 8, magenta)
-    rect(15, 72, 8, 2, off); rect(21, 71, 1, 4, off); rect(22, 72, 1, 2, off)
-    rect(26, 71, 2, 1, off); rect(26, 75, 2, 1, off)
+    // The word on it comes from the page, so it can be read and translated.
+    rect(10, 44, 30, 16, magenta, state.dim ? 0.3 : 0.18)
+    rect(12, 46, 26, 12, off)
+    rect(13, 47, 24, 10, magenta)
   }
 
   function draw() {

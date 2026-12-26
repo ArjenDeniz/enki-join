@@ -4,3 +4,6 @@ dist
 *.local
 .env*
 .playwright-cli
+test-results
+playwright-report
+.claude/settings.local.json

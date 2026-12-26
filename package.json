@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "vite build && playwright test"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^6.0.0",
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.1.2",
     "vite": "^8.4.6"
   }

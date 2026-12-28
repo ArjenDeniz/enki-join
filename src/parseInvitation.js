@@ -4,6 +4,9 @@ const LABELS = [
   'page title', 'page description', 'closing line', 'email', 'email button', 'play', 'pause', 'previous', 'next',
   'clap', 'wave', 'blob', 'projector', 'exit lamp', 'exit sign', 'shush',
   'hall description', 'console',
+  'game button', 'game close', 'game question', 'idea placeholder', 'lay idea', 'bridge built', 'ideas note',
+  'send ideas', 'sending ideas', 'ideas sent', 'ideas failed', 'build again', 'turn phone',
+  'event sign', 'audience sign', 'plank', 'first plank', 'second plank', 'bridge description',
 ]
 
 const fail = (message) => { throw new Error(`content/invitation.md: ${message}`) }

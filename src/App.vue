@@ -1,6 +1,7 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import logo from './assets/enki-logo.svg'
+import BridgeGame from './components/BridgeGame.vue'
 import CinemaHall from './components/CinemaHall.vue'
 import SubtitlePanel from './components/SubtitlePanel.vue'
 import { headline } from './invitation.js'
@@ -9,6 +10,15 @@ import { useFilm } from './useFilm.js'
 const film = useFilm()
 const page = ref(null)
 const frame = ref(null)
+
+// The bridge game takes the place of the film, which waits where it was.
+async function showGame(on) {
+  film.held.game = on
+  await nextTick()
+  if (on) return
+  fit()
+  frame.value.querySelector('.game').focus()
+}
 
 // The biggest hall that fits the window without scrolling, in steps that keep its pixels square.
 function fit() {
@@ -23,8 +33,10 @@ function fit() {
   while (k > 2 && page.value.offsetHeight > innerHeight) setScale(k -= pixel)
 }
 
-onMounted(() => { fit(); document.fonts.ready.then(fit); addEventListener('resize', fit) })
-onUnmounted(() => removeEventListener('resize', fit))
+// The game keeps the width of the hall it replaced.
+const refit = () => { if (!film.held.game) fit() }
+onMounted(() => { fit(); document.fonts.ready.then(refit); addEventListener('resize', refit) })
+onUnmounted(() => removeEventListener('resize', refit))
 </script>
 
 <template>
@@ -32,8 +44,11 @@ onUnmounted(() => removeEventListener('resize', fit))
     <img class="logo" :src="logo" alt="Enki" width="308" height="131">
     <main ref="frame" class="frame">
       <h1>{{ headline }}</h1>
-      <CinemaHall :film="film" />
-      <SubtitlePanel :film="film" />
+      <BridgeGame v-if="film.held.game" @close="showGame(false)" />
+      <template v-else>
+        <CinemaHall :film="film" />
+        <SubtitlePanel :film="film" @play="showGame(true)" />
+      </template>
     </main>
   </div>
 </template>

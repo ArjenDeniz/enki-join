@@ -2,6 +2,7 @@
 import { chapters, labels } from '../invitation.js'
 
 const props = defineProps({ film: { type: Object, required: true } })
+defineEmits(['play'])
 
 // Which sentence of the chapter this is, counting across its paragraphs.
 const place = (c, p, s) => c.paragraphs.slice(0, p).reduce((n, x) => n + x.length, s)
@@ -28,7 +29,7 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
         </p>
       </article>
     </div>
-    <div class="controls">
+    <div class="controls" :class="{ last: film.chapter === film.last }">
       <button type="button" class="arrow" :aria-label="labels.previous" :disabled="film.chapter === 0" @click="film.goTo(film.chapter - 1)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
       </button>
@@ -36,6 +37,7 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
       <button type="button" class="arrow" :aria-label="labels.next" :disabled="film.chapter === film.last" @click="film.goTo(film.chapter + 1)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button>
+      <button type="button" class="game" @click="$emit('play')">{{ labels['game button'] }}</button>
       <a v-if="film.chapter === film.last" class="button write" :href="`mailto:${labels.email}`">{{ labels['email button'] }}</a>
     </div>
   </section>
@@ -57,5 +59,13 @@ p + p { margin-top: 6px; }
 .arrow:disabled { cursor: default; opacity: 0.3; transform: none; }
 .arrow svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
 .count { font-size: 14px; font-variant-numeric: tabular-nums; }
-.write { background: var(--sun); border-color: var(--sun); color: var(--char); font-weight: 700; margin-left: auto; }
+.write { background: var(--sun); border-color: var(--sun); color: var(--char); font-weight: 700; }
+.game { margin-left: auto; }
+.controls .button { margin-left: 8px; }
+
+/* On a phone both buttons fit once the count makes room. */
+@media (max-width: 480px) {
+  .game, .controls .button { font-size: 14px; padding: 0 12px; }
+  .last .count { display: none; }
+}
 </style>

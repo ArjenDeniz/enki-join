@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './page.js'
 import { parseInvitation } from '../src/parseInvitation.js'
 
 const { labels, chapters } = parseInvitation(readFileSync(new URL('../content/invitation.md', import.meta.url), 'utf8'))
@@ -20,7 +20,7 @@ test('the site opens with a 3-2-1 countdown, then the film starts', async ({ pag
   expect(await page.evaluate(() => window.shown.slice(0, 4))).toEqual(['3', '2', '1', chapters[0].title])
   await page.getByRole('button', { name: labels.pause, exact: true }).click()
   await page.getByRole('button', { name: labels['exit lamp'] }).click()
-  await expect(page.getByRole('status')).toHaveText(labels.shush)
+  await expect(page.locator('main').getByRole('status')).toHaveText(labels.shush)
   await page.screenshot({ path: testInfo.outputPath('lights-up.png') })
 })
 
@@ -75,7 +75,7 @@ test('the film plays to the end and its text stays on the screen', async ({ page
     await page.waitForTimeout(500) // one full fade
   }
   await expect(screen).toHaveText(labels['closing line'])
-  await expect(page.getByRole('link', { name: labels['email button'] })).toHaveAttribute('href', `mailto:${labels.email}`)
+  await expect(page.getByRole('link', { name: labels['write button'] })).toHaveAttribute('href', '#why-enki')
   await page.screenshot({ path: testInfo.outputPath('ending.png') })
 
   await page.getByRole('button', { name: labels.play, exact: true }).click()

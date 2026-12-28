@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './page.js'
 import { parseInvitation } from '../src/parseInvitation.js'
 
 const { labels, chapters } = parseInvitation(readFileSync(new URL('../content/invitation.md', import.meta.url), 'utf8'))
@@ -8,7 +8,7 @@ const IDEAS = ['The band picks a song from the crowd.', 'Letters to the director
 // Answers in place of Firestore and keeps what was sent.
 async function fakeFirestore(page, statuses) {
   const sent = []
-  await page.route('https://firestore.googleapis.com/**', async (route) => {
+  await page.route(/documents:commit/, async (route) => {
     sent.push(route.request().postDataJSON().writes[0])
     await route.fulfill({ status: statuses.shift(), json: {}, headers: { 'access-control-allow-origin': '*' } })
   })
@@ -52,10 +52,10 @@ test('three ideas build the bridge and reach us', async ({ page }, testInfo) => 
   await layIdeas(page, IDEAS.slice(1))
 
   await button(page, 'send ideas').click()
-  await expect(page.getByRole('status')).toContainText(labels['ideas failed'])
+  await expect(page.locator('main').getByRole('status')).toContainText(labels['ideas failed'])
   await page.screenshot({ path: testInfo.outputPath('failed.png') })
   await button(page, 'send ideas').click()
-  await expect(page.getByRole('status')).toHaveText(labels['ideas sent'])
+  await expect(page.locator('main').getByRole('status')).toHaveText(labels['ideas sent'])
   await page.waitForTimeout(5000) // the audience walks over
   await page.screenshot({ path: testInfo.outputPath('sent.png') })
 
@@ -74,7 +74,7 @@ test('closing the game goes back to the film and keeps the ideas', async ({ page
   await expect(button(page, 'game button')).toBeFocused()
   await expect(page.locator('.screen')).toContainText(chapters[0].title)
   for (let i = 1; i < chapters.length; i++) await button(page, 'next').click()
-  await expect(page.getByRole('link', { name: labels['email button'] })).toBeVisible()
+  await expect(page.getByRole('link', { name: labels['write button'] })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('last-chapter.png') })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'page scrolls sideways').toBeLessThanOrEqual(0)
   await button(page, 'game button').click()
@@ -87,7 +87,7 @@ test('a phone held upright is asked to turn, and turned the whole game fits', as
   await expect(page.getByText(labels['turn phone'])).toBeVisible()
   await page.setViewportSize({ width: 760, height: 340 })
   await expect(page.getByText(labels['turn phone'])).toBeHidden()
-  for (const part of ['.stage', '.card']) {
+  for (const part of ['.stage', 'main .card']) {
     const box = await page.locator(part).boundingBox()
     expect(box.y).toBeGreaterThanOrEqual(0)
     expect(box.y + box.height).toBeLessThanOrEqual(340)

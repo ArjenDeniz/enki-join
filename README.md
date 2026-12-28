@@ -16,11 +16,17 @@ something you've made if you have it.
 
 info@enkisocial.com
 
-## Where do the ideas from the game go?
+## Where do the blobs, the ideas and the form go?
+
+Visitors paint a blob and seat it in the hall. Blobs are saved in Firestore, in
+the collection `seats`, and show to everyone right away. The hall seats the
+newest 60. To remove a blob, delete its entry in the Firebase console.
 
 The bridge game saves each visitor's three ideas in Firestore, in the
-collection `ideas`. The page can only add entries. We read them in the
-Firebase console.
+collection `ideas`. The form below the cinema saves its answers in
+`applications`, and an attached file in Storage, at the place named in the
+entry's `file`. The page can only add these. We read them in the Firebase
+console.
 
 To connect it, put the two web app values of the Firebase project in a file
 named `.env.local`, which stays out of git, or in the settings of the site's
@@ -31,10 +37,10 @@ VITE_FIREBASE_PROJECT=enki-ekip
 VITE_FIREBASE_API_KEY=web-api-key
 ```
 
-`npm run dev` uses them too, so ideas sent while trying things out are saved
+`npm run dev` uses them too, so what you send while trying things out is saved
 for real. `npm run check` never sends anything.
 
-After a change to `firestore.rules`, publish it: `firebase deploy --only firestore:rules --project enki-ekip`
+After a change to `firestore.rules` or `storage.rules`, publish them: `firebase deploy --only firestore:rules,storage --project enki-ekip`
 
 ## Looking under the hood?
 

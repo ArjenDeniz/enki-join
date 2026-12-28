@@ -5,15 +5,6 @@ import { parseInvitation } from '../src/parseInvitation.js'
 const { labels, chapters } = parseInvitation(readFileSync(new URL('../content/invitation.md', import.meta.url), 'utf8'))
 const IDEAS = ['The band picks a song from the crowd.', 'Letters to the director, answered on stage.', 'A map of who came from where, drawn in the foyer.']
 
-// Answers in place of Firestore and keeps what was sent.
-async function fakeFirestore(page, statuses) {
-  const sent = []
-  await page.route(/documents:commit/, async (route) => {
-    sent.push(route.request().postDataJSON().writes[0])
-    await route.fulfill({ status: statuses.shift(), json: {}, headers: { 'access-control-allow-origin': '*' } })
-  })
-  return sent
-}
 const button = (page, label) => page.getByRole('button', { name: labels[label], exact: true })
 
 async function openGame(page) {
@@ -32,8 +23,7 @@ async function layIdeas(page, ideas) {
   }
 }
 
-test('three ideas build the bridge and reach us', async ({ page }, testInfo) => {
-  const sent = await fakeFirestore(page, [500, 200])
+test('three ideas build the bridge, which leads to the form', async ({ page }, testInfo) => {
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
   const hall = await page.locator('.hall').boundingBox()
@@ -51,17 +41,14 @@ test('three ideas build the bridge and reach us', async ({ page }, testInfo) => 
   await page.screenshot({ path: testInfo.outputPath('one-idea.png') })
   await layIdeas(page, IDEAS.slice(1))
 
-  await button(page, 'send ideas').click()
-  await expect(page.locator('main').getByRole('status')).toContainText(labels['ideas failed'])
-  await page.screenshot({ path: testInfo.outputPath('failed.png') })
-  await button(page, 'send ideas').click()
-  await expect(page.locator('main').getByRole('status')).toHaveText(labels['ideas sent'])
+  await expect(page.locator('main').getByRole('status')).toContainText(labels['ideas note'])
   await page.waitForTimeout(5000) // the audience walks over
-  await page.screenshot({ path: testInfo.outputPath('sent.png') })
+  await page.screenshot({ path: testInfo.outputPath('built.png') })
 
-  expect(sent).toHaveLength(2)
-  expect(sent[1].update.name, 'a second try is the same entry').toBe(sent[0].update.name)
-  expect(sent[1].update.fields.ideas.arrayValue.values.map((v) => v.stringValue)).toEqual(IDEAS)
+  await button(page, 'write button').click()
+  await expect(page.getByRole('heading', { name: labels['form title'] })).toBeInViewport()
+  await expect(page.locator('.hall'), 'the film is back').toBeVisible()
+  await button(page, 'game button').click()
   await button(page, 'build again').click()
   await expect(page.locator('.laid')).toHaveText('0 / 3')
 })

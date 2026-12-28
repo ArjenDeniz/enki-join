@@ -10,6 +10,22 @@ export const test = base.extend({
   },
 })
 
+// Answers in place of Firebase and keeps what was sent.
+export async function fakeFirebase(page, { firestore = [200], storage = [200] } = {}) {
+  const sent = { entries: [], files: [] }
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+  await page.route(/documents:commit/, async (route) => {
+    sent.entries.push(route.request().postDataJSON().writes[0].update)
+    await route.fulfill({ status: firestore.shift(), json: {}, headers })
+  })
+  await page.route('https://firebasestorage.googleapis.com/**', async (route) => {
+    const request = route.request()
+    sent.files.push({ path: new URL(request.url()).searchParams.get('name'), type: request.headers()['content-type'] })
+    await route.fulfill({ status: storage.shift(), json: {}, headers })
+  })
+  return sent
+}
+
 export async function seatGuests(page, guests) {
   const rows = guests.map(({ blob, palette, seat, line }) => ({
     document: {

@@ -1,25 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from './page.js'
+import { expect, fakeFirebase, test } from './page.js'
 import { parseInvitation } from '../src/parseInvitation.js'
 
 const { labels, chapters } = parseInvitation(readFileSync(new URL('../content/invitation.md', import.meta.url), 'utf8'))
 const WHY = 'I spent every spring at a film festival and never knew where to put what I felt.'
 
-// Answers in place of Firebase and keeps what was sent.
-async function fakeFirebase(page, { firestore = [200], storage = [200] } = {}) {
-  const sent = { entries: [], files: [] }
-  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
-  await page.route(/documents:commit/, async (route) => {
-    sent.entries.push(route.request().postDataJSON().writes[0].update)
-    await route.fulfill({ status: firestore.shift(), json: {}, headers })
-  })
-  await page.route('https://firebasestorage.googleapis.com/**', async (route) => {
-    const request = route.request()
-    sent.files.push({ path: new URL(request.url()).searchParams.get('name'), type: request.headers()['content-type'] })
-    await route.fulfill({ status: storage.shift(), json: {}, headers })
-  })
-  return sent
-}
 const field = (page, label) => page.getByLabel(labels[label], { exact: true })
 const send = (page) => page.getByRole('button', { name: labels['form send'], exact: true }).click()
 const news = (page) => page.locator('#why-enki').getByRole('status')
@@ -66,6 +51,7 @@ test('the answers and the file reach us, also on a second try', async ({ page },
     name: { stringValue: 'Deniz' },
     email: { stringValue: 'deniz@example.com' },
     file: { stringValue: sent.files[0].path },
+    trail: expect.anything(),
   })
 })
 
@@ -84,7 +70,7 @@ test('only the paragraph and the email are needed', async ({ page }) => {
   await send(page)
   await expect(news(page)).toHaveText(labels['form sent'])
   expect(sent.files).toEqual([])
-  expect(sent.entries[0].fields).toEqual({ why: { stringValue: WHY }, email: { stringValue: 'deniz@example.com' } })
+  expect(sent.entries[0].fields).toEqual({ why: { stringValue: WHY }, email: { stringValue: 'deniz@example.com' }, trail: expect.anything() })
 })
 
 test('a wrong or too big file is turned away', async ({ page }) => {

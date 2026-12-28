@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Files from the form. Anyone can add one, nobody can read, change or replace one from the web.
+    // We open them in the Firebase console.
+    match /applications/{id}/{fileName} {
+      allow create: if resource == null
+                    && request.resource.size <= 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*|application/pdf|application/zip');
+    }
+  }
+}

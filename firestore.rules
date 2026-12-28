@@ -17,5 +17,46 @@ service cloud.firestore {
                     && isIdea(request.resource.data.ideas[1])
                     && isIdea(request.resource.data.ideas[2]);
     }
+
+    // Blobs that visitors seat in the hall. Anyone can add one and see the newest, nobody can change one.
+    // To remove one, delete its entry in the Firebase console.
+    match /seats/{id} {
+      allow list: if request.query.limit <= 60;
+      allow create: if request.resource.data.keys().hasOnly(['blob', 'palette', 'seat', 'line', 'time'])
+                    && request.resource.data.keys().hasAll(['blob', 'palette', 'seat', 'time'])
+                    && request.resource.data.time == request.time
+                    && request.resource.data.blob is string
+                    && request.resource.data.blob.matches('^[0-6]{256}$')
+                    && !request.resource.data.blob.matches('^0*$')
+                    && request.resource.data.palette in ['Enki', 'Sunset', 'Garden', 'Candy']
+                    && request.resource.data.seat is int
+                    && request.resource.data.seat >= 0
+                    && request.resource.data.seat < 72
+                    // Our own audience sits here.
+                    && !(request.resource.data.seat in [1, 9, 14, 17, 27, 30, 34, 41, 50, 55, 62, 69])
+                    && (!('line' in request.resource.data)
+                        || (request.resource.data.line is string
+                            && request.resource.data.line.size() > 0
+                            && request.resource.data.line.size() <= 60));
+    }
+
+    // Answers from the form. Like the ideas: anyone can add, nobody can read or change.
+    match /applications/{id} {
+      function isText(text, longest) {
+        return text is string && text.size() > 0 && text.size() <= longest;
+      }
+      function isEmptyOr(field, longest) {
+        return !(field in request.resource.data) || isText(request.resource.data[field], longest);
+      }
+      allow create: if request.resource.data.keys().hasOnly(['why', 'email', 'link', 'name', 'file', 'time'])
+                    && request.resource.data.keys().hasAll(['why', 'email', 'time'])
+                    && request.resource.data.time == request.time
+                    && isText(request.resource.data.why, 600)
+                    && isText(request.resource.data.email, 254)
+                    && request.resource.data.email.matches('.+@.+')
+                    && isEmptyOr('link', 300)
+                    && isEmptyOr('name', 80)
+                    && isEmptyOr('file', 400);
+    }
   }
 }

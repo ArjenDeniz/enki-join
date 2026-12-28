@@ -81,14 +81,29 @@ function paint(colourAt) {
   return canvas
 }
 
-export function makeBlob(seed) {
-  const px = blobPixels(random(seed))
+// Seen from the front, and from the back in its main colour.
+function bothSides(px, colours, eyes) {
   const counts = {}
-  for (const v of px) if (v && v !== EYE && v !== GLINT) counts[v] = (counts[v] || 0) + 1
-  const main = PALETTE[Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]]
+  for (const v of px) if (v && !eyes.includes(v)) counts[v] = (counts[v] || 0) + 1
+  const main = colours[Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]] ?? off
   const shade = mix(main, navy, 0.35), rim = mix(main, off, 0.15)
   return {
-    front: paint((i) => PALETTE[px[i]]),
+    front: paint((i) => colours[px[i]]),
     back: paint((i) => px[i] && (i > 15 && px[i - 16] ? shade : rim)),
   }
+}
+
+export const makeBlob = (seed) => bothSides(blobPixels(random(seed)), PALETTE, [EYE, GLINT])
+
+// A visitor's blob is 256 numbers from 0 (empty) to 6, each a place in one of the PALETTES.
+export const DARK = 5, LIGHT = 6
+export const makeGuest = (px, colours) => bothSides(px, colours, [DARK, LIGHT])
+
+// Where each colour of our own blobs sits in a visitor's palette.
+const TO_GUEST = [0, 1, 1, 2, 2, LIGHT, 3, 3, 4, DARK, 2, LIGHT]
+
+// One of our kinds of blob, leaning left or right, for a visitor to start from.
+export function randomGuest() {
+  const px = blobPixels(random(Math.random() * 2 ** 32)).map((v) => TO_GUEST[v])
+  return Math.random() < 0.5 ? px : px.map((_, i) => px[i - (i % 16) + 15 - (i % 16)])
 }

@@ -4,6 +4,7 @@ import { makeBlob } from './blobs.js'
 import { BRAND, mix } from './palette.js'
 
 const W = 320, H = 200, ROWS = 6, COLS = 12
+export const SEATS = ROWS * COLS
 const SCREEN = { x: 70, y: 12, w: 180, h: 56 }
 const LENS = { x: 160, y: 185 }
 export const AUDIENCE = [1, 9, 14, 17, 27, 30, 34, 41, 50, 55, 62, 69]
@@ -22,6 +23,7 @@ export const seatAt = (n) => {
 export function createHall(canvas, { still }) {
   const ctx = canvas.getContext('2d')
   const blobs = new Map(AUDIENCE.map((seat, i) => [seat, makeBlob(101 + i * 17)]))
+  let guests = new Map()
   const dust = Array.from({ length: 16 }, () => ({ t: Math.random(), s: Math.random(), v: 0.004 + Math.random() * 0.006 }))
   const state = { dim: false, watching: false, talking: null, clapping: false, waving: false, startled: false, countdown: false }
   const timers = {}
@@ -87,9 +89,9 @@ export function createHall(canvas, { still }) {
 
   function drawAudience() {
     const wave = waveStart === null ? null : (frame - waveStart) * 16
-    for (let n = 0; n < ROWS * COLS; n++) {
+    for (let n = 0; n < SEATS; n++) {
       const { x, y, row } = seatAt(n)
-      const blob = blobs.get(n)
+      const blob = blobs.get(n) ?? guests.get(n)
       if (blob) {
         let dy = still || (frame + n * 5) % 14 < 7 ? 0 : -1
         if (wave !== null) {
@@ -174,6 +176,7 @@ export function createHall(canvas, { still }) {
   draw()
   return {
     run,
+    invite: (seated) => { guests = new Map(seated); draw() }, // pairs of a seat and a blob
     dim: (on) => set('dim', on),
     watch: (on) => set('watching', on), // eyes on the screen, backs to us
     talk: (seat) => set('talking', seat), // this one turns around to answer

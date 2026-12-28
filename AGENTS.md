@@ -12,7 +12,7 @@ Fun invitations for people who want to build with us at Enki.
 ## Design
 - Colours: #E63946, #1D3557, #FCBF49, #A8DADC, #F1FAEE, #2B2D42
 - Font: "Helvetica Neue", Helvetica, Arial, sans-serif
-- Pixelify Sans is allowed for the cinema (screen, speech bubbles) and the main headline.
+- Pixelify Sans is allowed for the cinema and the bridge game (screen, signs, speech bubbles, short messages) and the main headline.
 - Playful. The background is one flat colour for now.
 - Works well on a phone.
 
@@ -20,7 +20,8 @@ Fun invitations for people who want to build with us at Enki.
 - Vue 3 and Vite, built to static files. Needs Node 22.12 or newer.
 - `npm install` once, then `npm run dev` and open http://localhost:5173.
 - `npm run build` writes the site to `dist/`. `npm run preview` serves that build.
-- `npm run check` builds the site and plays the film in a browser, as CI does on every push. Run it after every change, then look at the screenshots in `test-results/`: broken letter shapes pass the check. First time: `npx playwright install chromium`.
+- The bridge game saves ideas in Firestore through `src/ideas.js`. `firestore.rules` checks every entry, so change the two together. Setup is in `README.md`.
+- `npm run check` builds the site into `dist-check/` with made-up Firebase values and plays the film in a browser, as CI does on every push. Run it after every change, then look at the screenshots in `test-results/`: broken letter shapes pass the check. First time: `npx playwright install chromium`.
 - All text lives in `content/invitation.md`. The build stops and says why if something is missing there.
 - Leave commits and pushes to the owner.
 

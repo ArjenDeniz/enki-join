@@ -1,6 +1,7 @@
 <script setup>
 import { chapters, labels } from '../invitation.js'
 import { visitors } from '../seats.js'
+import { log } from '../trail.js'
 
 const props = defineProps({ film: { type: Object, required: true } })
 defineEmits(['sit'])
@@ -39,7 +40,7 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button>
       <button v-if="!visitors.seated" type="button" class="sit" @click="$emit('sit')">{{ labels['seat button'] }}</button>
-      <a v-if="film.chapter === film.last" class="button write" href="#why-enki">{{ labels['write button'] }}</a>
+      <a v-if="film.chapter === film.last" class="button write" href="#why-enki" @click="log('write')">{{ labels['write button'] }}</a>
     </div>
   </section>
 </template>

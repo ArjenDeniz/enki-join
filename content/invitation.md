@@ -22,11 +22,7 @@ game question: What could connect an event and its audience?
 idea placeholder: One sentence
 lay idea: Lay an idea
 bridge built: The bridge is built.
-ideas note: Only your three ideas reach us, no name or email.
-send ideas: Send us your ideas
-sending ideas: Sending…
-ideas sent: Thank you! Your ideas reached us.
-ideas failed: That didn't go through. Please try again.
+ideas note: Your ideas go with your note when you write to us.
 build again: Build it again
 turn phone: Turn your phone for a bigger bridge.
 event sign: EVENT
@@ -55,9 +51,39 @@ form file: Attach a file (optional)
 form file problem: Please choose a PDF, image or zip of up to 10 MB.
 form send: Send
 form sending: Sending…
-form note: Only the Enki team reads this.
+form note: Your trail below goes with your note: what you clicked and played here. Only the Enki team reads this.
 form sent: Thank you! We got your note.
 form failed: That didn't go through. Please try again.
+trail title: Your trail
+trail note: This stays in your browser until you press Send.
+trail time: Time here: {m} min {s} s
+trail cut: (the oldest lines made room for new ones)
+trail arrived: Arrived
+trail back: Came back. Last here {ago}.
+trail away: Left the tab
+trail returned: Returned to the tab
+trail play: Played the film
+trail pause: Paused the film
+trail again: Played the film again
+trail chapter: Went to chapter {n}
+trail screen: Tapped the screen
+trail end: Reached the end of the film
+trail blob: Clicked the blob in seat {n}
+trail projector: Clicked the projector
+trail exit: Clicked the exit lamp
+trail clap: Clapped
+trail wave: Started a wave
+trail seat open: Opened "Take your seat"
+trail seat closed: Closed it without sitting
+trail seat: Took seat {n}
+trail game: Opened the game
+trail plank: Read plank {n}
+trail idea: Laid an idea: {idea}
+trail built: Built the bridge
+trail rebuilt: Started the bridge again
+trail game closed: Left the game
+trail write: Pressed "Write to us"
+trail sent: Wrote to us
 ---
 
 <!--
@@ -65,6 +91,7 @@ form failed: That didn't go through. Please try again.
   # is the headline. Each ## starts a chapter. Leave an empty line between paragraphs.
   Add, remove or reorder chapters freely. The labels above need their names, change only the text after the colon.
   "# Audience" at the end holds what the blobs say when clicked, one line each.
+  The "trail" labels are the lines of "Your trail". Keep their {gaps}, the page fills them in.
   Comments like this one never reach the page.
 -->
 

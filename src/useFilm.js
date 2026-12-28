@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { chapters } from './invitation.js'
 import { reducedMotion } from './motion.js'
+import { log } from './trail.js'
 
 const TITLE = -1
 const TICK = 250
@@ -24,14 +25,16 @@ export function useFilm() {
     if (held.countdown || ended.value) return
     if (step.value < sentences.value.length - 1) setStep(step.value + 1)
     else if (chapter.value < last) open(chapter.value + 1)
-    else { setStep(sentences.value.length); playing.value = false }
+    else { setStep(sentences.value.length); playing.value = false; log('end') }
   }
   function goTo(n) {
     if (n < 0 || n > last) return
+    log('chapter', n + 1)
     holdUntil = Date.now() + 6000
     open(n)
   }
   function toggle() {
+    log(ended.value ? 'again' : playing.value ? 'pause' : 'play')
     if (ended.value) open(0)
     playing.value = !playing.value
     holdUntil = 0

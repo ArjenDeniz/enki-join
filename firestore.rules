@@ -3,21 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Ideas from the bridge game. Anyone can add an entry, nobody can read or change one from the web.
-    // We read them in the Firebase console.
-    match /ideas/{id} {
-      function isIdea(text) {
-        return text is string && text.size() > 0 && text.size() <= 80;
-      }
-      allow create: if request.resource.data.keys().hasOnly(['ideas', 'time'])
-                    && request.resource.data.time == request.time
-                    && request.resource.data.ideas is list
-                    && request.resource.data.ideas.size() == 3
-                    && isIdea(request.resource.data.ideas[0])
-                    && isIdea(request.resource.data.ideas[1])
-                    && isIdea(request.resource.data.ideas[2]);
-    }
-
     // Blobs that visitors seat in the hall. Anyone can add one and see the newest, nobody can change one.
     // To remove one, delete its entry in the Firebase console.
     match /seats/{id} {
@@ -40,7 +25,8 @@ service cloud.firestore {
                             && request.resource.data.line.size() <= 60));
     }
 
-    // Answers from the form. Like the ideas: anyone can add, nobody can read or change.
+    // Answers from the form, with the visitor's trail and their ideas from the bridge game.
+    // Anyone can add an entry, nobody can read or change one from the web. We read them in the Firebase console.
     match /applications/{id} {
       function isText(text, longest) {
         return text is string && text.size() > 0 && text.size() <= longest;
@@ -48,7 +34,11 @@ service cloud.firestore {
       function isEmptyOr(field, longest) {
         return !(field in request.resource.data) || isText(request.resource.data[field], longest);
       }
-      allow create: if request.resource.data.keys().hasOnly(['why', 'email', 'link', 'name', 'file', 'time'])
+      // The bridge holds one to three ideas.
+      function isIdeaOrNone(n) {
+        return request.resource.data.ideas.size() <= n || isText(request.resource.data.ideas[n], 80);
+      }
+      allow create: if request.resource.data.keys().hasOnly(['why', 'email', 'link', 'name', 'file', 'trail', 'ideas', 'time'])
                     && request.resource.data.keys().hasAll(['why', 'email', 'time'])
                     && request.resource.data.time == request.time
                     && isText(request.resource.data.why, 600)
@@ -56,7 +46,20 @@ service cloud.firestore {
                     && request.resource.data.email.matches('.+@.+')
                     && isEmptyOr('link', 300)
                     && isEmptyOr('name', 80)
-                    && isEmptyOr('file', 400);
+                    && isEmptyOr('file', 400)
+                    // Up to 200 lines, one for the time and one that says older lines are gone.
+                    && (!('trail' in request.resource.data)
+                        || (request.resource.data.trail is list
+                            && request.resource.data.trail.size() > 0
+                            && request.resource.data.trail.size() <= 202
+                            && request.resource.data.trail.join('').size() <= 30000))
+                    && (!('ideas' in request.resource.data)
+                        || (request.resource.data.ideas is list
+                            && request.resource.data.ideas.size() > 0
+                            && request.resource.data.ideas.size() <= 3
+                            && isIdeaOrNone(0)
+                            && isIdeaOrNone(1)
+                            && isIdeaOrNone(2)));
     }
   }
 }

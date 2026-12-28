@@ -8,6 +8,7 @@ import { audience, chapters, labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
 import { visitors } from '../seats.js'
 import { playSound } from '../sounds.js'
+import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
 import ReactionButtons from './ReactionButtons.vue'
 
@@ -59,14 +60,18 @@ function talk(b) {
   // Front rows speak downwards, so they don't cover the screen.
   say({ seat: b.seat, text: b.line, x: Math.min(74, Math.max(26, b.x)), y: b.y, below: b.row < 2 })
 }
+// The visitor's own blob talks by itself when it lands. Only a click is theirs.
+function ask(b) { log('blob', b.seat + 1); talk(b) }
 function sneakOut() {
+  log('exit')
   hall.startle()
   playSound('shush')
   say({ text: labels.shush, x: 26, y: 31, below: true })
 }
 
-function clap() { hall.clap(); playSound('clap') }
-function wave() { hall.wave(); playSound('wave') }
+function clap() { log('clap'); hall.clap(); playSound('clap') }
+function wave() { log('wave'); hall.wave(); playSound('wave') }
+function skip() { log('screen'); props.film.advance() }
 
 function startCountdown() {
   if (count.value) return
@@ -85,6 +90,8 @@ function startCountdown() {
 }
 // The film opens with a countdown. It starts before the hall is drawn, so the number is the first thing on the screen.
 if (!reducedMotion) startCountdown()
+
+function rewind() { log('projector'); startCountdown() }
 
 // Playing it again from the end starts like the first time.
 function playOrPause() {
@@ -137,7 +144,7 @@ onUnmounted(() => {
   <div ref="root" class="hall">
     <canvas ref="canvas" width="320" height="200" role="img" :aria-label="labels['hall description']" />
 
-    <div class="screen" aria-hidden="true" @click="film.advance()">
+    <div class="screen" aria-hidden="true" @click="skip">
       <Transition name="fade" mode="out-in" @enter="fitScreen">
         <div :key="screen.key" class="slide">
           <span class="words" :class="[screen.kind, { wide: screen.title }]">{{ screen.text }}</span>
@@ -151,9 +158,9 @@ onUnmounted(() => {
 
     <button
       v-for="(b, i) in blobs" :key="b.seat" type="button" class="bare spot blob"
-      :style="{ left: `${b.x}%`, top: `${b.y}%` }" :aria-label="`${labels.blob} ${i + 1}`" @click="talk(b)"
+      :style="{ left: `${b.x}%`, top: `${b.y}%` }" :aria-label="`${labels.blob} ${i + 1}`" @click="ask(b)"
     />
-    <button type="button" class="bare spot projector" :aria-label="labels.projector" @click="startCountdown" />
+    <button type="button" class="bare spot projector" :aria-label="labels.projector" @click="rewind" />
     <button type="button" class="bare spot exit" :aria-label="labels['exit lamp']" @click="sneakOut">{{ labels['exit sign'] }}</button>
 
     <div role="status">

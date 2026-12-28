@@ -5,11 +5,16 @@ const LABELS = [
   'clap', 'wave', 'blob', 'projector', 'exit lamp', 'exit sign', 'shush',
   'hall description', 'console',
   'game button', 'game close', 'game question', 'idea placeholder', 'lay idea', 'bridge built', 'ideas note',
-  'send ideas', 'sending ideas', 'ideas sent', 'ideas failed', 'build again', 'turn phone',
+  'build again', 'turn phone',
   'event sign', 'audience sign', 'plank', 'first plank', 'second plank', 'bridge description',
   'seat button', 'seat close', 'seat grid', 'palette', 'colour', 'eraser', 'seat line', 'seat note', 'seat failed', 'quiet blob',
   'form title', 'form text', 'form why', 'form link', 'form name', 'form email', 'form file', 'form file problem',
   'form send', 'form sending', 'form note', 'form sent', 'form failed',
+  'trail title', 'trail note', 'trail time', 'trail cut', 'trail arrived', 'trail back', 'trail away', 'trail returned',
+  'trail play', 'trail pause', 'trail again', 'trail chapter', 'trail screen', 'trail end',
+  'trail blob', 'trail projector', 'trail exit', 'trail clap', 'trail wave',
+  'trail seat open', 'trail seat closed', 'trail seat',
+  'trail game', 'trail plank', 'trail idea', 'trail built', 'trail rebuilt', 'trail game closed', 'trail write', 'trail sent',
 ]
 
 const fail = (message) => { throw new Error(`content/invitation.md: ${message}`) }

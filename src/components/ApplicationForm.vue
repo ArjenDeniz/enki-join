@@ -2,6 +2,7 @@
 import { nextTick, reactive, ref } from 'vue'
 import { ACCEPT, fileType, MAX_FILE, sendApplication } from '../application.js'
 import { labels } from '../invitation.js'
+import { log } from '../trail.js'
 
 const card = ref(null)
 const form = ref(null)
@@ -30,6 +31,7 @@ async function send() {
   try {
     await sendApplication(trimmed, file.value)
     state.value = 'sent'
+    log('sent')
     // The fields go away, so the keyboard needs a new place to start from.
     card.value.focus()
   } catch (error) {
@@ -73,7 +75,7 @@ async function send() {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
   color: var(--char);
-  margin: 16px auto 48px;
+  margin: 16px auto;
   max-width: 600px;
   outline: none;
   padding: clamp(18px, 3vw, 28px);

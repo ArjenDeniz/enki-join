@@ -7,9 +7,11 @@ import CinemaHall from './components/CinemaHall.vue'
 import PixelIcon from './components/PixelIcon.vue'
 import SeatPopup from './components/SeatPopup.vue'
 import SubtitlePanel from './components/SubtitlePanel.vue'
+import TrailCard from './components/TrailCard.vue'
 import WanderingBlob from './components/WanderingBlob.vue'
 import { headline, labels } from './invitation.js'
 import { loadGuests } from './seats.js'
+import { log } from './trail.js'
 import { useFilm } from './useFilm.js'
 
 const film = useFilm()
@@ -21,11 +23,21 @@ loadGuests()
 
 // The bridge game takes the place of the film, which waits where it was.
 async function showGame(on) {
+  log(on ? 'game' : 'game closed')
   film.held.game = on
   await nextTick()
   if (on) return
   fit()
   gameButton.value.focus()
+}
+
+// From the finished bridge straight to the form.
+async function write() {
+  await showGame(false)
+  log('write')
+  const form = document.getElementById('why-enki')
+  form.scrollIntoView()
+  form.focus({ preventScroll: true })
 }
 
 // The biggest hall that fits the window without scrolling, in steps that keep its pixels square.
@@ -57,7 +69,7 @@ onUnmounted(() => removeEventListener('resize', refit))
     </button>
     <main ref="frame" class="frame">
       <h1>{{ headline }}</h1>
-      <BridgeGame v-if="film.held.game" @close="showGame(false)" />
+      <BridgeGame v-if="film.held.game" @close="showGame(false)" @write="write" />
       <template v-else>
         <CinemaHall ref="cinema" :film="film" />
         <SubtitlePanel :film="film" @sit="film.held.seat = true" />
@@ -67,6 +79,7 @@ onUnmounted(() => removeEventListener('resize', refit))
     <SeatPopup v-if="film.held.seat" @close="film.held.seat = false" />
   </div>
   <ApplicationForm />
+  <TrailCard />
 </template>
 
 <style scoped>

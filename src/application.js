@@ -1,5 +1,8 @@
-// How the form reaches us: the file goes to Storage, the answers and the file's place there go to Firestore.
+// How the form reaches us: the file goes to Storage. The answers, the file's place there, the visitor's trail
+// and their ideas from the bridge go to Firestore.
 import { addEntry, newId, uploadFile } from './firebase.js'
+import { bridge } from './ideas.js'
+import { trailLines } from './trail.js'
 
 export const MAX_FILE = 10 * 1024 * 1024
 export const ACCEPT = 'image/*,.pdf,.zip'
@@ -26,5 +29,8 @@ export async function sendApplication(answers, file) {
     filled.file = uploaded.path
   }
   const fields = Object.entries(filled).filter(([, text]) => text).map(([name, stringValue]) => [name, { stringValue }])
-  await addEntry('applications', id, Object.fromEntries(fields))
+  const list = (texts) => ({ arrayValue: { values: texts.map((stringValue) => ({ stringValue })) } })
+  const entry = { ...Object.fromEntries(fields), trail: list(trailLines()) }
+  if (bridge.ideas.length) entry.ideas = list(bridge.ideas)
+  await addEntry('applications', id, entry)
 }

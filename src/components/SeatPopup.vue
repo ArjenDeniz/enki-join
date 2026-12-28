@@ -4,6 +4,7 @@ import { DARK, LIGHT, randomGuest } from '../hall/blobs.js'
 import { PALETTES } from '../hall/palette.js'
 import { labels } from '../invitation.js'
 import { MAX_LINE, takeSeat } from '../seats.js'
+import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
 
 const emit = defineEmits(['close'])
@@ -23,6 +24,7 @@ const colours = computed(() => PALETTES[palette.value])
 const empty = computed(() => blob.value.every((v) => v === ERASER))
 
 onMounted(() => {
+  log('seat open')
   dialog.value.showModal()
   watchEffect(() => {
     const ctx = canvas.value.getContext('2d')
@@ -74,16 +76,22 @@ async function sit() {
   state.value = 'sending'
   try {
     await takeSeat([...blob.value], palette.value, line.value.trim())
+    state.value = 'seated'
     dialog.value?.close()
   } catch (error) {
     console.error(error)
     state.value = 'failed'
   }
 }
+
+function closed() {
+  if (state.value !== 'seated') log('seat closed')
+  emit('close')
+}
 </script>
 
 <template>
-  <dialog ref="dialog" :aria-label="labels['seat button']" @close="emit('close')">
+  <dialog ref="dialog" :aria-label="labels['seat button']" @close="closed">
     <form @submit.prevent="sit">
       <div class="row top">
         <button

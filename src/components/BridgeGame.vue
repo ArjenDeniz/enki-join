@@ -1,12 +1,13 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { createBridge, plankAt } from '../bridge/createBridge.js'
-import { bridge, IDEAS, MAX_LENGTH, sendIdeas, startOver } from '../ideas.js'
+import { bridge, IDEAS, layIdea, MAX_LENGTH, startOver } from '../ideas.js'
 import { labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
+import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'write'])
 
 const OURS = [labels['first plank'], labels['second plank']]
 
@@ -16,8 +17,6 @@ const input = ref(null)
 const draft = ref('')
 const picked = ref(-1)
 const built = ref(bridge.ideas.length === IDEAS)
-const sending = ref(false)
-const failed = ref(false)
 let scene, demo
 
 const planks = computed(() => [...OURS, ...bridge.ideas].map((text, i) => ({ text, ...plankAt(i) })))
@@ -30,6 +29,7 @@ function startDemo() {
 }
 function pick(i) {
   clearInterval(demo)
+  if (picked.value !== i) log('plank', i + 1)
   picked.value = picked.value === i ? -1 : i
 }
 
@@ -39,25 +39,20 @@ function lay() {
   if (!scene.lay()) return
   clearInterval(demo)
   draft.value = ''
-  bridge.ideas.push(text)
+  layIdea(text)
+  log('idea', text)
   picked.value = planks.value.length - 1
 }
 
 // The field goes away with the last plank, so the keyboard needs a new place to start from.
 function finish() {
+  log('built')
   built.value = true
   root.value.focus({ preventScroll: true })
 }
 
-async function send() {
-  if (sending.value) return
-  sending.value = true
-  failed.value = false
-  try { await sendIdeas() } catch (error) { console.error(error); failed.value = true }
-  sending.value = false
-}
-
 function again() {
+  log('rebuilt')
   startOver()
   built.value = false
   scene.reset(OURS.length)
@@ -108,11 +103,13 @@ onUnmounted(() => {
       </form>
       <div v-else class="card finish">
         <div role="status">
-          <p class="news">{{ bridge.sent ? labels['ideas sent'] : failed ? labels['ideas failed'] : labels['bridge built'] }}</p>
-          <p v-if="!bridge.sent" class="note">{{ labels['ideas note'] }}</p>
+          <p class="news">{{ labels['bridge built'] }}</p>
+          <p class="note">{{ labels['ideas note'] }}</p>
         </div>
-        <button v-if="bridge.sent" type="button" @click="again">{{ labels['build again'] }}</button>
-        <button v-else type="button" class="main" :aria-disabled="sending" @click="send">{{ sending ? labels['sending ideas'] : labels['send ideas'] }}</button>
+        <div class="row">
+          <button type="button" @click="again">{{ labels['build again'] }}</button>
+          <button type="button" class="main" @click="emit('write')">{{ labels['write button'] }}</button>
+        </div>
       </div>
     </div>
   </section>

@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import { addEntry, newestEntries, newId } from './firebase.js'
 import { AUDIENCE, SEATS } from './hall/createHall.js'
 import { PALETTES } from './hall/palette.js'
+import { log } from './trail.js'
 
 export const MAX_LINE = 60
 const OPEN = Array.from({ length: SEATS }, (_, n) => n).filter((n) => !AUDIENCE.includes(n))
@@ -54,6 +55,7 @@ export async function takeSeat(blob, palette, line) {
   if (line) fields.line = { stringValue: line }
   await addEntry('seats', id, fields)
   remember()
+  log('seat', seat + 1)
   const mine = { blob, palette, seat, line }
   visitors.guests = settle([mine, ...visitors.guests])
   visitors.mine = mine

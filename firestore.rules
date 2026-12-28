@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ideas from the bridge game. Anyone can add an entry, nobody can read or change one from the web.
+    // We read them in the Firebase console.
+    match /ideas/{id} {
+      function isIdea(text) {
+        return text is string && text.size() > 0 && text.size() <= 80;
+      }
+      allow create: if request.resource.data.keys().hasOnly(['ideas', 'time'])
+                    && request.resource.data.time == request.time
+                    && request.resource.data.ideas is list
+                    && request.resource.data.ideas.size() == 3
+                    && isIdea(request.resource.data.ideas[0])
+                    && isIdea(request.resource.data.ideas[1])
+                    && isIdea(request.resource.data.ideas[2]);
+    }
+  }
+}

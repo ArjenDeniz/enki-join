@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { parseInvitation } from './src/parseInvitation.js'
 
 const file = new URL('./content/invitation.md', import.meta.url)
@@ -17,4 +17,11 @@ const invitationHead = {
   },
 }
 
-export default defineConfig({ base: './', plugins: [vue(), invitationHead] })
+export default defineConfig(({ mode, isPreview }) => {
+  const env = loadEnv(mode, process.cwd())
+  if (isPreview) return { base: './' }
+  if (!env.VITE_FIREBASE_PROJECT || !env.VITE_FIREBASE_API_KEY) {
+    console.warn('VITE_FIREBASE_PROJECT and VITE_FIREBASE_API_KEY are not set, so the bridge game cannot send ideas. See README.md.')
+  }
+  return { base: './', plugins: [vue(), invitationHead] }
+})

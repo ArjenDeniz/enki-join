@@ -10,7 +10,7 @@ export function useFilm() {
   const chapter = ref(0)
   const step = ref(TITLE)
   const playing = ref(!reducedMotion)
-  const held = reactive({ reading: false, countdown: false, game: false })
+  const held = reactive({ reading: false, countdown: false, game: false, seat: false })
   let elapsed = 0, holdUntil = 0, timer
 
   const last = chapters.length - 1
@@ -41,12 +41,12 @@ export function useFilm() {
   const duration = () => step.value === TITLE ? 2600 : Math.min(9000, Math.max(3200, sentences.value[step.value].length * 65))
 
   function tick() {
-    if (!playing.value || held.reading || held.countdown || held.game || document.hidden || Date.now() < holdUntil) return
+    if (!playing.value || held.reading || held.countdown || held.game || held.seat || document.hidden || Date.now() < holdUntil) return
     elapsed += TICK
     if (elapsed >= duration()) advance()
   }
   function onKey(e) {
-    if (held.game || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    if (held.game || held.seat || e.target.closest?.('input, textarea') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     if (e.key === 'ArrowRight') goTo(chapter.value + 1)
     if (e.key === 'ArrowLeft') goTo(chapter.value - 1)
   }

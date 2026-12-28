@@ -2,8 +2,7 @@
 page title: Build with us at Enki
 page description: A small film from Enki, for someone who wants to build with us.
 closing line: Join us!
-email: info@enkisocial.com
-email button: Write to us
+write button: Write to us
 play: Play
 pause: Pause
 previous: Previous
@@ -36,6 +35,29 @@ plank: Plank
 first plank: A talk on stage after the play.
 second plank: The exhibition guestbook, online too.
 bridge description: A pixel-art festival night. A rope bridge with missing planks joins an audience island, where little blobs wait, to an event island with a theatre stage, a film projector, a pianist and a painter. Each plank carries one idea for what could connect the two.
+seat button: Take your seat
+seat close: Close
+seat grid: Your blob, a grid of 16 by 16. The arrow keys move, space paints.
+palette: Palette
+colour: Colour
+eraser: Eraser
+seat line: Your sentence (optional)
+seat note: Everyone who visits can see this.
+seat failed: That didn't go through. Please try again.
+quiet blob: (watching quietly)
+form title: Why Enki?
+form text: We don't want a CV or a cover letter. A short paragraph is enough.
+form why: Why Enki? (a short paragraph)
+form link: Something you've made (optional link)
+form name: Your name
+form email: Your email
+form file: Attach a file (optional)
+form file problem: Please choose a PDF, image or zip of up to 10 MB.
+form send: Send
+form sending: Sending…
+form note: Only the Enki team reads this.
+form sent: Thank you! We got your note.
+form failed: That didn't go through. Please try again.
 ---
 
 <!--

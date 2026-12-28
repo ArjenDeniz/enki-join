@@ -1,8 +1,9 @@
 <script setup>
 import { chapters, labels } from '../invitation.js'
+import { visitors } from '../seats.js'
 
 const props = defineProps({ film: { type: Object, required: true } })
-defineEmits(['play'])
+defineEmits(['sit'])
 
 // Which sentence of the chapter this is, counting across its paragraphs.
 const place = (c, p, s) => c.paragraphs.slice(0, p).reduce((n, x) => n + x.length, s)
@@ -34,11 +35,11 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
       </button>
       <span class="count">{{ film.chapter + 1 }} / {{ chapters.length }}</span>
-      <button type="button" class="arrow" :aria-label="labels.next" :disabled="film.chapter === film.last" @click="film.goTo(film.chapter + 1)">
+      <button type="button" class="arrow next" :aria-label="labels.next" :disabled="film.chapter === film.last" @click="film.goTo(film.chapter + 1)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button>
-      <button type="button" class="game" @click="$emit('play')">{{ labels['game button'] }}</button>
-      <a v-if="film.chapter === film.last" class="button write" :href="`mailto:${labels.email}`">{{ labels['email button'] }}</a>
+      <button v-if="!visitors.seated" type="button" class="sit" @click="$emit('sit')">{{ labels['seat button'] }}</button>
+      <a v-if="film.chapter === film.last" class="button write" href="#why-enki">{{ labels['write button'] }}</a>
     </div>
   </section>
 </template>
@@ -54,18 +55,18 @@ h2 { color: var(--sun); font: 700 18px/1.3 var(--text); margin-bottom: 4px; }
 p + p { margin-top: 6px; }
 .now { text-decoration: underline 2px var(--sun); text-underline-offset: 4px; }
 
-.controls { align-items: center; display: flex; margin: 6px 0 0 -12px; min-height: 40px; }
-.arrow { background: none; border: 0; padding: 0; width: 40px; }
+.controls { align-items: center; display: flex; margin: 6px 0 0 -8px; min-height: 36px; }
+.arrow { background: none; padding: 0; width: 32px; }
 .arrow:disabled { cursor: default; opacity: 0.3; transform: none; }
 .arrow svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
 .count { font-size: 14px; font-variant-numeric: tabular-nums; }
-.write { background: var(--sun); border-color: var(--sun); color: var(--char); font-weight: 700; }
-.game { margin-left: auto; }
+.write { background: var(--sun); color: var(--char); }
+.next { margin-right: auto; }
 .controls .button { margin-left: 8px; }
 
 /* On a phone both buttons fit once the count makes room. */
 @media (max-width: 480px) {
-  .game, .controls .button { font-size: 14px; padding: 0 12px; }
+  .sit, .controls .button { padding: 0 12px; }
   .last .count { display: none; }
 }
 </style>

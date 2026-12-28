@@ -1,12 +1,15 @@
 // Turns content/invitation.md into the words on the page.
 // The build runs this too, so a missing label stops the build instead of reaching visitors.
 const LABELS = [
-  'page title', 'page description', 'closing line', 'email', 'email button', 'play', 'pause', 'previous', 'next',
+  'page title', 'page description', 'closing line', 'write button', 'play', 'pause', 'previous', 'next',
   'clap', 'wave', 'blob', 'projector', 'exit lamp', 'exit sign', 'shush',
   'hall description', 'console',
   'game button', 'game close', 'game question', 'idea placeholder', 'lay idea', 'bridge built', 'ideas note',
   'send ideas', 'sending ideas', 'ideas sent', 'ideas failed', 'build again', 'turn phone',
   'event sign', 'audience sign', 'plank', 'first plank', 'second plank', 'bridge description',
+  'seat button', 'seat close', 'seat grid', 'palette', 'colour', 'eraser', 'seat line', 'seat note', 'seat failed', 'quiet blob',
+  'form title', 'form text', 'form why', 'form link', 'form name', 'form email', 'form file', 'form file problem',
+  'form send', 'form sending', 'form note', 'form sent', 'form failed',
 ]
 
 const fail = (message) => { throw new Error(`content/invitation.md: ${message}`) }

@@ -1,8 +1,11 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { AUDIENCE, createHall, seatAt } from '../hall/createHall.js'
+import { makeGuest } from '../hall/blobs.js'
+import { PALETTES } from '../hall/palette.js'
 import { audience, chapters, labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
+import { visitors } from '../seats.js'
 import { playSound } from '../sounds.js'
 import PixelIcon from './PixelIcon.vue'
 import ReactionButtons from './ReactionButtons.vue'
@@ -34,10 +37,14 @@ function fitText(el) {
 }
 const fitScreen = () => root.value.querySelectorAll('.words').forEach(fitText)
 
-const blobs = AUDIENCE.map((seat, i) => {
+function sitting(seat, line) {
   const { x, y, row } = seatAt(seat)
-  return { seat, row, line: audience[i % audience.length], x: ((x + 8) / 320) * 100, y: ((y + 6) / 200) * 100 }
-})
+  return { seat, row, line, x: ((x + 8) / 320) * 100, y: ((y + 6) / 200) * 100 }
+}
+const blobs = computed(() => [
+  ...AUDIENCE.map((seat, i) => sitting(seat, audience[i % audience.length])),
+  ...visitors.guests.map((g) => sitting(g.seat, g.line || labels['quiet blob'])),
+])
 
 function say(next) {
   clearTimeout(bubbleTimer)
@@ -66,7 +73,7 @@ function startCountdown() {
   count.value = COUNT_FROM
   playSound('projector')
   countTimer = setInterval(() => {
-    if (document.hidden) return
+    if (document.hidden || props.film.held.seat) return
     count.value--
     if (count.value) return
     clearInterval(countTimer)
@@ -88,9 +95,17 @@ function playOrPause() {
 function followFilm(playing) { hall.watch(playing); hall.dim(playing) }
 watch(() => props.film.playing, followFilm)
 
+function inviteGuests() {
+  hall.invite(visitors.guests.map((g) => [g.seat, makeGuest(g.blob, PALETTES[g.palette])]))
+}
+watch(() => visitors.guests, inviteGuests)
+// Whoever just sat down says hello.
+watch(() => visitors.mine, (mine) => talk(blobs.value.find((b) => b.seat === mine.seat)), { flush: 'post' })
+
 const onVisibility = () => hall.run(!document.hidden)
 onMounted(() => {
   hall = createHall(canvas.value, { still: reducedMotion })
+  inviteGuests()
   hall.run(true)
   followFilm(props.film.playing)
   hall.countdown(count.value > 0)

@@ -21,7 +21,7 @@ export default defineConfig(({ mode, isPreview }) => {
   const env = loadEnv(mode, process.cwd())
   if (isPreview) return { base: './' }
   if (!env.VITE_FIREBASE_PROJECT || !env.VITE_FIREBASE_API_KEY) {
-    console.warn('VITE_FIREBASE_PROJECT and VITE_FIREBASE_API_KEY are not set, so the bridge game cannot send ideas. See README.md.')
+    console.warn('VITE_FIREBASE_PROJECT and VITE_FIREBASE_API_KEY are not set, so the hall, the bridge game and the form cannot save anything. See README.md.')
   }
   return { base: './', plugins: [vue(), invitationHead] }
 })

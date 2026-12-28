@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "vite build && playwright test"
+    "check": "vite build --mode test --outDir dist-check && playwright test"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^6.0.0",

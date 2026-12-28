@@ -166,14 +166,16 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
 
 .close {
   background: color-mix(in srgb, var(--navy) 88%, transparent);
-  height: 40px;
+  height: 34px;
+  min-height: 34px;
   padding: 0;
   position: absolute;
   right: clamp(6px, 1.6cqw, 14px);
   top: clamp(6px, 2.4cqw, 18px);
-  width: 40px;
+  width: 34px;
   z-index: 2;
 }
+.close svg { height: 16px; width: 16px; }
 
 .card {
   background: color-mix(in srgb, var(--navy) 92%, transparent);
@@ -195,14 +197,14 @@ input {
   color: var(--off);
   flex: 1;
   font: 16px/1.5 var(--text);
-  height: 42px;
+  height: 36px;
   min-width: 0;
   padding: 0 14px;
 }
 input::placeholder { color: var(--off); opacity: 0.75; }
 .laid { color: var(--sun); font: 700 14px/1 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.card button { flex: none; min-height: 42px; padding: 0 16px; }
-.main { background: var(--sun); border-color: var(--sun); color: var(--char); font-weight: 700; }
+.card button { flex: none; min-height: 36px; }
+.main { background: var(--sun); color: var(--char); }
 .finish { align-items: center; display: flex; gap: 10px; justify-content: space-between; padding: 10px 12px 10px 18px; }
 .news { font: 700 18px/1.25 var(--pixel); }
 .note { font-size: 13px; line-height: 1.35; margin-top: 2px; }

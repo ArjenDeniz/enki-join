@@ -46,10 +46,11 @@ onUnmounted(() => clearTimeout(timer))
 }
 button {
   background: color-mix(in srgb, var(--navy) 88%, transparent);
-  height: 40px;
+  height: 34px;
+  min-height: 34px;
   padding: 0;
   position: relative;
-  width: 40px;
+  width: 34px;
 }
 .tip {
   background: var(--off);
@@ -65,9 +66,6 @@ button {
   white-space: nowrap;
 }
 button:focus-visible .tip, .tapped .tip { opacity: 1; }
-@container (max-width: 330px) {
-  button { height: 34px; min-height: 34px; width: 34px; }
-}
 @media (hover: hover) {
   button:hover { background: var(--sun); color: var(--char); }
   button:hover .tip { opacity: 1; }

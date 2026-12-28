@@ -20,7 +20,7 @@ Fun invitations for people who want to build with us at Enki.
 - Vue 3 and Vite, built to static files. Needs Node 22.12 or newer.
 - `npm install` once, then `npm run dev` and open http://localhost:5173.
 - `npm run build` writes the site to `dist/`. `npm run preview` serves that build.
-- The seats in the hall (`src/seats.js`), the bridge game (`src/ideas.js`) and the form (`src/application.js`) save to Firebase through `src/firebase.js`. `firestore.rules` checks every entry and `storage.rules` every file, so change them together. Setup is in `README.md`.
+- The seats in the hall (`src/seats.js`) and the form (`src/application.js`) save to Firebase through `src/firebase.js`. The form takes along the visitor's trail (`src/trail.js`) and their ideas from the bridge game (`src/ideas.js`), which wait in the browser until then. `firestore.rules` checks every entry and `storage.rules` every file, so change them together. Setup is in `README.md`.
 - `npm run check` builds the site into `dist-check/` with made-up Firebase values and plays the film in a browser, as CI does on every push. Run it after every change, then look at the screenshots in `test-results/`: broken letter shapes pass the check. First time: `npx playwright install chromium`.
 - All text lives in `content/invitation.md`. The build stops and says why if something is missing there.
 - Leave commits and pushes to the owner.

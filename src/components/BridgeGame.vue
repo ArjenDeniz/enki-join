@@ -94,7 +94,7 @@ onUnmounted(() => {
           v-for="(p, i) in planks" :key="i" type="button" class="plank"
           :style="{ left: `${p.x}%`, top: `${p.y}%` }" :aria-label="`${labels.plank} ${i + 1}: ${p.text}`" @click="pick(i)"
         />
-        <p v-if="bubble" class="bubble" :style="{ left: `${Math.min(76, Math.max(24, bubble.x))}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
+        <p v-if="bubble" :key="picked" class="bubble" :style="{ left: `${Math.min(76, Math.max(24, bubble.x))}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
         <button type="button" class="close" :aria-label="labels['game close']" @click="emit('close')"><PixelIcon name="close" /></button>
       </div>
 
@@ -162,6 +162,8 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
   transform: translate(-50%, calc(-100% - 6.5cqw));
   width: max-content;
   z-index: 1;
+  animation: pop 0.28s ease-out;
+  transform-origin: 0 0; /* the plank: the bubble grows out of it */
 }
 
 .close {

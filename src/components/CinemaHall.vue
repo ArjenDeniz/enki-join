@@ -19,7 +19,7 @@ const canvas = ref(null)
 const root = ref(null)
 const count = ref(0)
 const bubble = ref(null)
-let hall, countTimer, bubbleTimer, resizer
+let hall, countTimer, bubbleTimer, helloTimer, resizer
 
 const screen = computed(() => {
   const { film } = props
@@ -101,8 +101,11 @@ function inviteGuests() {
   hall.invite(visitors.guests.map((g) => [g.seat, makeGuest(g.blob, PALETTES[g.palette])]))
 }
 watch(() => visitors.guests, inviteGuests)
-// Whoever just sat down says hello.
-watch(() => visitors.mine, (mine) => talk(blobs.value.find((b) => b.seat === mine.seat)), { flush: 'post' })
+// Whoever just sat down says hello, once it has landed.
+watch(() => visitors.mine, (mine) => {
+  say(null)
+  helloTimer = setTimeout(() => talk(blobs.value.find((b) => b.seat === mine.seat)), hall.arrive(mine.seat))
+}, { flush: 'post' })
 
 watch(wanderer, (pose) => hall.wander(pose))
 watch(away, () => { if (bubble.value?.seat === WANDERER) say(null) })
@@ -125,6 +128,7 @@ onUnmounted(() => {
   resizer.disconnect()
   clearInterval(countTimer)
   clearTimeout(bubbleTimer)
+  clearTimeout(helloTimer)
   hall.destroy()
 })
 </script>
@@ -153,7 +157,7 @@ onUnmounted(() => {
     <button type="button" class="bare spot exit" :aria-label="labels['exit lamp']" @click="sneakOut">{{ labels['exit sign'] }}</button>
 
     <div role="status">
-      <p v-if="bubble" class="bubble" :class="{ below: bubble.below }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
+      <p v-if="bubble" :key="`${bubble.seat} ${bubble.text}`" class="bubble" :class="{ below: bubble.below }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
     </div>
     <ReactionButtons @clap="clap" @wave="wave" />
   </div>
@@ -214,6 +218,8 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
   transform: translate(-50%, calc(-100% - 5cqw));
   width: max-content;
   z-index: 1;
+  animation: pop 0.28s ease-out;
+  transform-origin: 0 0; /* the blob: the bubble grows out of it */
 }
 .bubble.below { transform: translate(-50%, 4cqw); }
 </style>

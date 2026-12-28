@@ -24,6 +24,7 @@ async function openPopup(page) {
   await expect(page.locator('.screen')).toContainText(chapters[0].title)
   await button(page, 'seat button').click()
   await expect(popup(page)).toBeVisible()
+  await popup(page).evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished))) // it moves while it opens
 }
 
 test('a visitor paints a blob, takes a seat and stays seated', async ({ page }, testInfo) => {
@@ -114,7 +115,7 @@ test('others see who sat down, also in a full hall', async ({ page }, testInfo) 
   await expect(page.locator('.bubble')).toHaveText(labels['quiet blob'])
   await page.screenshot({ path: testInfo.outputPath('full-hall.png') })
   await button(page, 'play').click()
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(1500) // the lights go down
   await page.screenshot({ path: testInfo.outputPath('full-hall-dark.png') })
 
   // The oldest makes room.

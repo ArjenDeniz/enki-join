@@ -26,10 +26,9 @@ button, .button {
   min-height: 32px;
   padding: 0 14px;
   text-decoration: none;
-  transition: transform var(--quick), background var(--quick);
+  transition: transform var(--spring), background var(--quick);
 }
 
-button:active, .button:active { transform: scale(0.97); }
 :focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
 
 /* Fingers need a little more room than a mouse. */
@@ -40,6 +39,18 @@ button:active, .button:active { transform: scale(0.97); }
 @media (hover: hover) {
   button:hover, .button:hover { transform: translateY(-2px); }
 }
+/* Squashes at once under the finger and springs back. After the hover rule, or a mouse never sees it. */
+button:active, .button:active { transform: scale(1.05, 0.88); transition-duration: 0.06s; }
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.3; }
+  60% { opacity: 1; scale: 1.08; }
+}
+@keyframes arrive {
+  from { opacity: 0; scale: 0.9; translate: 0 16px; }
+  65% { opacity: 1; scale: 1.015; translate: 0 -3px; }
+}
+@keyframes appear { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

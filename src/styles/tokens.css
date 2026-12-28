@@ -19,4 +19,5 @@
   --button-line: color-mix(in srgb, var(--off) 30%, transparent);
   --shadow: 0 10px 30px color-mix(in srgb, var(--navy) 45%, transparent);
   --quick: 0.2s ease;
+  --spring: 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); /* goes a little too far, then settles */
 }

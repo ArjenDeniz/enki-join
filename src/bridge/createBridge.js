@@ -2,6 +2,7 @@
 // With reduced motion there is no loop: it redraws only when a plank is laid.
 import { makeBlob } from '../hall/blobs.js'
 import { BRAND, mix } from '../hall/palette.js'
+import { CHEER, drawSoft, HOP, REST, SETTLE } from '../hall/soft.js'
 
 const W = 320, H = 200
 const GROUND = 128, LEFT = 96, RIGHT = 224 // the two edges the bridge hangs between
@@ -10,11 +11,13 @@ const SLOT = (RIGHT - LEFT) / SPAN, PLANK = Math.round(SLOT) - 2, CARRY_Y = GROU
 const LOW = GROUND - 18, HIGH = LOW - 28 // the event island climbs in two steps
 const HOME = [238, 258, 274, 290, 306], AWAY = [10, 26, 42, 60, 78] // where the audience stands before and after
 const POPCORN_BLOB = 2
+const WINDUP = 4 // frames the pebble pulls up before it lets go
 
 const { magenta, navy, sun, aqua, off, char } = BRAND
 const deep = mix(navy, char, 0.7), floor = mix(navy, char, 0.5), wall = mix(navy, aqua, 0.08)
 const stage = mix(navy, aqua, 0.26), edge = mix(stage, aqua, 0.35), curtainDark = mix(magenta, navy, 0.45)
 const pebble = mix(sun, off, 0.25)
+const DUST = 9 // frames it flies
 const PLANKS = [[off, magenta], [aqua, sun], [aqua, magenta], [off, sun], [off, sun, true]] // colour, ends, stripe
 
 // The picture on the easel: a sun over two hills.
@@ -34,7 +37,6 @@ const deckY = (t) => GROUND + Math.round(5 * Math.sin(Math.PI * t))
 const railY = (t) => GROUND - 22 + Math.round(3 * Math.sin(Math.PI * t))
 const slotX = (i) => RIGHT - (i + 0.5) * SLOT
 const slotY = (i) => deckY((i + 0.5) / SPAN)
-const standY = (x) => (x >= RIGHT || x <= LEFT ? GROUND : deckY(along(x)))
 
 // Where a plank sits, in percent of the picture, for its button and speech bubble.
 export const plankAt = (i) => ({ x: (slotX(i) / W) * 100, y: ((slotY(i) + 1.5) / H) * 100 })
@@ -55,13 +57,14 @@ const BERET = [[3, 4, 10, 3, magenta], [2, 5, 3, 2, magenta], [5, 3, 6, 1, magen
 // laid: how many planks are there already. onDone: the last plank has landed.
 export function createBridge(canvas, { still, laid, onDone }) {
   const ctx = canvas.getContext('2d')
+  ctx.imageSmoothingEnabled = false
   const actor = performer(28, CROWN), pianist = performer(119), painter = performer(42, BERET)
-  const audience = HOME.map((x, i) => ({ img: makeBlob(101 + i * 17).front, x, to: x, wait: 0, cheer: 0 }))
+  const audience = HOME.map((x, i) => ({ img: makeBlob(101 + i * 17).front, x, to: x, wait: 0, hops: 0, moves: [], shape: null, load: 0 }))
   const scout = audience[0] // walks out to the newest plank
   let n = 7
   const random = () => (n = (n * 16807) % 2147483647) / 2147483647
   const stars = Array.from({ length: 30 }, () => ({ x: Math.floor(random() * W), y: 6 + Math.floor(random() * 96), colour: random() < 0.25 ? sun : off }))
-  let planks, done, falling, carrying, respawn, carryX, frame = 0, loop = null
+  let planks, done, falling, carrying, respawn, carryX, windup, kick, impact, frame = 0, loop = null
 
   const rect = (x, y, w, h, colour, alpha = 1) => {
     ctx.globalAlpha = alpha
@@ -69,6 +72,19 @@ export function createBridge(canvas, { still, laid, onDone }) {
     ctx.fillRect(Math.round(x), Math.round(y), w, h)
     ctx.globalAlpha = 1
   }
+
+  // How much the bridge gives way at x to something at the spot: most right there, not at all where it is tied.
+  const give = (x, spot, reach) => (x >= RIGHT || x <= LEFT ? 0
+    : Math.max(0, 1 - Math.abs(x - spot) / reach) * Math.min(1, 6 * along(x) * (1 - along(x))))
+  // A landing plank makes it swing up and down around its place until it is calm.
+  const swing = (x, age) => (impact && age >= 0 ? 6 * give(x, impact.x, 90) * Math.exp(-age / 6) * Math.cos(age * 0.8) : 0)
+  // And everybody on it presses it down a little.
+  const weight = (x) => audience.reduce((sum, b) => sum + 2 * b.load * give(x, b.x, 45), 0)
+  const sag = (x) => Math.round(swing(x, impact?.age) + weight(x))
+  const deckAt = (x) => deckY(along(x)) + sag(x)
+  // The rope is lighter and follows two frames later.
+  const railAt = (x) => railY(along(x)) + Math.round(swing(x, impact?.age - 2) * 0.6 + weight(x) * 0.5)
+  const standY = (x) => (x >= RIGHT || x <= LEFT ? GROUND : deckAt(x))
 
   function drawSky() {
     rect(0, 0, W, H, wall)
@@ -185,31 +201,35 @@ export function createBridge(canvas, { still, laid, onDone }) {
 
   function drawBridge() {
     for (const x of [LEFT - 1, RIGHT]) { rect(x, GROUND - 26, 2, 26, off); rect(x - 1, GROUND - 28, 4, 3, sun) }
-    for (let x = LEFT; x <= RIGHT; x++) { rect(x, railY(along(x)), 1, 1, off); rect(x, deckY(along(x)) + 3, 1, 1, off, 0.55) }
+    for (let x = LEFT; x <= RIGHT; x++) { rect(x, railAt(x), 1, 1, off); rect(x, deckAt(x) + 3, 1, 1, off, 0.55) }
     for (let i = 1; i < SPAN; i++) {
-      const t = i / SPAN
-      rect(RIGHT - i * SLOT, railY(t) + 1, 1, deckY(t) + 2 - railY(t), off, 0.3)
+      const x = RIGHT - i * SLOT
+      rect(x, railAt(x) + 1, 1, deckAt(x) + 2 - railAt(x), off, 0.3)
     }
     planks.forEach((p, i) => {
-      const x = slotX(i), y = slotY(i)
+      const x = slotX(i), y = slotY(i) + sag(slotX(i))
       drawPlank(x + p.dx, y, i)
-      if (p.dust > 0) { rect(x - PLANK / 2 - 2, y - 1, 1, 1, off, 0.8); rect(x + PLANK / 2 + 1, y - 2, 1, 1, off, 0.8); rect(x, y - 3, 1, 1, sun, 0.8) }
+      if (p.dust <= 0) return
+      // Dust flies up and out on both sides and comes down in an arc.
+      const age = DUST - p.dust, up = age * (DUST - age) * 0.3, alpha = 0.9 * (p.dust / DUST)
+      rect(x - PLANK / 2 - 1 - age, slotY(i) - up, 1, 1, off, alpha); rect(x + PLANK / 2 + age, slotY(i) - up, 1, 1, off, alpha)
+      rect(x - PLANK / 4 - age / 2, slotY(i) - up * 1.5, 1, 1, sun, alpha); rect(x + PLANK / 4 + age / 2, slotY(i) - up * 1.5, 1, 1, sun, alpha)
     })
     if (done) return
     // The next free slot blinks, so it is clear where the plank belongs.
-    const x = Math.round(slotX(planks.length) - PLANK / 2), y = slotY(planks.length), alpha = still || frame % 20 < 10 ? 0.55 : 0.25
+    const x = Math.round(slotX(planks.length) - PLANK / 2), y = slotY(planks.length) + sag(slotX(planks.length)), alpha = still || frame % 20 < 10 ? 0.55 : 0.25
     rect(x, y, PLANK, 1, off, alpha); rect(x, y + 3, PLANK, 1, off, alpha)
     rect(x, y + 1, 1, 2, off, alpha); rect(x + PLANK - 1, y + 1, 1, 2, off, alpha)
   }
 
   function drawPeople() {
     audience.forEach((b, i) => {
-      let dy = still || (frame + i * 10) % 28 < 14 ? 0 : -1
-      if (b.x !== b.to && b.wait <= 0) dy = frame % 4 < 2 ? -2 : 0
-      if (b.cheer > 0) dy = (frame >> 1) % 2 ? -3 : 0
-      const x = Math.round(b.x) - 8, y = standY(b.x) - 16 + dy
-      ctx.drawImage(b.img, x, y)
+      const shape = b.shape ?? (still || (frame + i * 10) % 28 < 14 ? REST : [16, 16, 1])
+      const x = Math.round(b.x) - 8, ground = standY(b.x) - 16
+      drawSoft(ctx, b.img, x, ground, shape)
       if (i !== POPCORN_BLOB) return
+      const y = ground - (shape[2] >> 1) // the bucket follows half as high, and the popcorn flies on
+      if (shape[2] > 3) { rect(x + 13, y - 2, 1, 1, sun); rect(x + 16, y - 1, 1, 1, off) }
       rect(x + 13, y + 6, 4, 5, magenta); rect(x + 13, y + 5, 4, 1, off)
       rect(x + 14, y + 4, 2, 1, sun); rect(x + 14, y + 7, 1, 4, off)
     })
@@ -219,7 +239,7 @@ export function createBridge(canvas, { still, laid, onDone }) {
   function drawCarrier() {
     if (falling) drawPlank(falling.x, falling.y, planks.length)
     if (done) return
-    const x = Math.round(carryX), y = CARRY_Y + (still || frame % 24 < 12 ? 0 : 1)
+    const x = Math.round(carryX), y = CARRY_Y + (still || frame % 24 < 12 ? 0 : 1) - Math.round(kick)
     rect(x - 3, y - 12, 6, 3, pebble); rect(x - 2, y - 13, 4, 1, pebble); rect(x - 2, y - 9, 4, 1, mix(pebble, char, 0.3))
     if (!carrying) return
     rect(x - 4, y - 8, 1, 8, off, 0.6); rect(x + 3, y - 8, 1, 8, off, 0.6)
@@ -231,30 +251,49 @@ export function createBridge(canvas, { still, laid, onDone }) {
   }
 
   function land(x) {
-    planks.push({ dx: x - slotX(planks.length), dust: 6 })
+    impact = { x: slotX(planks.length), age: 0 }
+    planks.push({ dx: x - slotX(planks.length), dust: DUST })
     done = planks.length === SPAN
     if (done) audience.forEach((b, i) => { b.to = AWAY[i]; b.wait = 10 + i * 9 })
     else { scout.to = slotX(planks.length - 1); respawn = 6 }
-    audience.forEach((b) => { if (b !== scout) b.cheer = 12 })
+    // The joy runs through the audience, from the bridge to the back.
+    audience.forEach((b, i) => { if (b !== scout && !b.moves.length) b.moves = [...Array(i * 2).fill(REST), ...CHEER, ...CHEER] })
     if (done) onDone()
+  }
+
+  // One frame for one blob. It travels in the air only, with shorter hops at the start and at the end.
+  function step(b) {
+    if (b.wait > 0) b.wait--
+    if (!b.moves.length) {
+      if (b.x !== b.to && !b.wait) { b.moves = [...HOP]; b.hops++ }
+      else if (b.x === b.to && b.hops) { b.moves = [...SETTLE, ...(done ? [...CHEER, ...CHEER, ...CHEER] : [])]; b.hops = 0 }
+    }
+    b.shape = b.moves.shift() ?? null
+    // Heaviest when it lands, light in the air. The bridge takes a moment to feel it.
+    const [, h, lift] = b.shape ?? REST
+    b.load += ((lift ? 0.2 : h < 16 ? 1.6 : 1) - b.load) * 0.5
+    if (!b.hops || !b.shape?.[2]) return
+    const left = Math.abs(b.to - b.x)
+    b.x += Math.sign(b.to - b.x) * Math.min(left, 0.8 + b.hops * 0.7, 3, Math.max(1, left / 7))
   }
 
   function tick() {
     frame++
     if (!done) carryX += (slotX(planks.length) - carryX) * 0.35
     if (respawn > 0 && --respawn === 0) carrying = true
+    if (impact && ++impact.age > 24) impact = null
+    kick = windup ? kick + 1 : kick < 0.5 ? 0 : kick * 0.75
+    if (windup && --windup === 0) {
+      carrying = false
+      falling = { x: Math.round(carryX), y: CARRY_Y - kick, vy: 0 }
+      kick += 3 // without the weight it jumps up
+    }
     if (falling) {
       falling.vy += 0.9
       falling.y += falling.vy
       if (falling.y >= slotY(planks.length)) { const { x } = falling; falling = null; land(x) }
     }
-    for (const b of audience) {
-      if (b.wait > 0) b.wait--
-      else if (b.x !== b.to) {
-        b.x += Math.sign(b.to - b.x) * Math.min(2, Math.abs(b.to - b.x))
-        if (b.x === b.to && done) b.cheer = 48
-      } else if (b.cheer > 0) b.cheer--
-    }
+    audience.forEach(step)
     for (const p of planks) { p.dx = Math.abs(p.dx) < 1 ? 0 : p.dx * 0.5; if (p.dust > 0) p.dust-- }
     draw()
   }
@@ -265,23 +304,23 @@ export function createBridge(canvas, { still, laid, onDone }) {
     done = count === SPAN
     falling = null
     carrying = true
-    respawn = 0
+    respawn = windup = kick = 0
+    impact = null
     carryX = slotX(Math.min(count, SPAN - 1))
-    audience.forEach((b, i) => { b.x = b.to = (done ? AWAY : HOME)[i]; b.wait = 0; b.cheer = 0 })
+    audience.forEach((b, i) => { b.x = b.to = (done ? AWAY : HOME)[i]; b.wait = b.hops = 0; b.moves = []; b.shape = null; b.load = 1 })
     if (!done && count) scout.x = scout.to = slotX(count - 1)
     draw()
   }
 
   // Lets go of the carried plank. Says whether it did, so a sentence is kept only for a plank that is really laid.
   function lay() {
-    if (done || falling || !carrying) return false
+    if (done || falling || windup || !carrying) return false
     if (still) {
       reset(planks.length + 1)
       if (done) onDone()
       return true
     }
-    carrying = false
-    falling = { x: Math.round(carryX), y: CARRY_Y, vy: 0 }
+    windup = WINDUP
     return true
   }
 

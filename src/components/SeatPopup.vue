@@ -129,8 +129,9 @@ dialog {
   overflow: auto;
   padding: 12px;
   width: min(100% - 16px, 364px);
+  animation: arrive 0.3s ease-out;
 }
-dialog::backdrop { background: color-mix(in srgb, var(--char) 60%, transparent); }
+dialog::backdrop { animation: appear 0.3s ease-out; background: color-mix(in srgb, var(--char) 60%, transparent); }
 form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 
 .drawing { position: relative; }
@@ -153,7 +154,7 @@ canvas:focus-visible + .cursor { display: block; }
 .tools { display: grid; gap: 12px; }
 .row { align-items: center; display: flex; gap: 6px; justify-content: space-between; }
 .top { gap: 12px; justify-content: flex-start; }
-.palette, .colour { border: 2px solid var(--button-line); flex: none; min-height: 0; padding: 0; transition: transform var(--quick); }
+.palette, .colour { border: 2px solid var(--button-line); flex: none; min-height: 0; padding: 0; transition: transform var(--spring); }
 .palette { height: 40px; width: 40px; }
 .colour { height: 34px; width: 34px; }
 .colour svg { height: 16px; width: 16px; }

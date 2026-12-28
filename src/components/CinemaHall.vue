@@ -1,8 +1,9 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { AUDIENCE, createHall, seatAt } from '../hall/createHall.js'
+import { AUDIENCE, createHall, seatAt, WANDERER } from '../hall/createHall.js'
 import { makeGuest } from '../hall/blobs.js'
 import { PALETTES } from '../hall/palette.js'
+import { wanderer } from '../hall/wander.js'
 import { audience, chapters, labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
 import { visitors } from '../seats.js'
@@ -41,8 +42,9 @@ function sitting(seat, line) {
   const { x, y, row } = seatAt(seat)
   return { seat, row, line, x: ((x + 8) / 320) * 100, y: ((y + 6) / 200) * 100 }
 }
+const away = computed(() => wanderer.value !== null)
 const blobs = computed(() => [
-  ...AUDIENCE.map((seat, i) => sitting(seat, audience[i % audience.length])),
+  ...AUDIENCE.map((seat, i) => sitting(seat, audience[i % audience.length])).filter((b) => b.seat !== WANDERER || !away.value),
   ...visitors.guests.map((g) => sitting(g.seat, g.line || labels['quiet blob'])),
 ])
 
@@ -102,10 +104,14 @@ watch(() => visitors.guests, inviteGuests)
 // Whoever just sat down says hello.
 watch(() => visitors.mine, (mine) => talk(blobs.value.find((b) => b.seat === mine.seat)), { flush: 'post' })
 
+watch(wanderer, (pose) => hall.wander(pose))
+watch(away, () => { if (bubble.value?.seat === WANDERER) say(null) })
+
 const onVisibility = () => hall.run(!document.hidden)
 onMounted(() => {
   hall = createHall(canvas.value, { still: reducedMotion })
   inviteGuests()
+  hall.wander(wanderer.value)
   hall.run(true)
   followFilm(props.film.playing)
   hall.countdown(count.value > 0)

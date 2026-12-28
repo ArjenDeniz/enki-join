@@ -2,13 +2,17 @@
 // With reduced motion there is no loop: it redraws only when something changes.
 import { makeBlob } from './blobs.js'
 import { BRAND, mix } from './palette.js'
+import { drawWanderer } from './wandererSprite.js'
 
 const W = 320, H = 200, ROWS = 6, COLS = 12
+export const HALL = { w: W, h: H }
 export const SEATS = ROWS * COLS
 const SCREEN = { x: 70, y: 12, w: 180, h: 56 }
 const LENS = { x: 160, y: 185 }
 export const AUDIENCE = [1, 9, 14, 17, 27, 30, 34, 41, 50, 55, 62, 69]
 const POPCORN_SEAT = 9
+export const WANDERER = 34 // the seat of the one that goes out to play when the film ends
+export const audienceBlob = (seat) => makeBlob(101 + AUDIENCE.indexOf(seat) * 17)
 
 const { navy, aqua, char, magenta, sun, off } = BRAND
 const mid = mix(navy, aqua, 0.5), deep = mix(navy, char, 0.7), floor = mix(navy, char, 0.5)
@@ -22,12 +26,12 @@ export const seatAt = (n) => {
 
 export function createHall(canvas, { still }) {
   const ctx = canvas.getContext('2d')
-  const blobs = new Map(AUDIENCE.map((seat, i) => [seat, makeBlob(101 + i * 17)]))
+  const blobs = new Map(AUDIENCE.map((seat) => [seat, audienceBlob(seat)]))
   let guests = new Map()
   const dust = Array.from({ length: 16 }, () => ({ t: Math.random(), s: Math.random(), v: 0.004 + Math.random() * 0.006 }))
   const state = { dim: false, watching: false, talking: null, clapping: false, waving: false, startled: false, countdown: false }
   const timers = {}
-  let frame = 0, waveStart = null, loop = null
+  let frame = 0, waveStart = null, loop = null, wandering = null
 
   const rect = (x, y, w, h, colour, alpha = 1) => {
     ctx.globalAlpha = alpha
@@ -92,7 +96,8 @@ export function createHall(canvas, { still }) {
     for (let n = 0; n < SEATS; n++) {
       const { x, y, row } = seatAt(n)
       const blob = blobs.get(n) ?? guests.get(n)
-      if (blob) {
+      if (n === WANDERER && wandering) drawWanderer(ctx, blob, wandering)
+      else if (blob) {
         let dy = still || (frame + n * 5) % 14 < 7 ? 0 : -1
         if (wave !== null) {
           const gap = Math.abs(Math.hypot(x - 8, (y - 120) * 1.4) - wave)
@@ -179,6 +184,7 @@ export function createHall(canvas, { still }) {
     invite: (seated) => { guests = new Map(seated); draw() }, // pairs of a seat and a blob
     dim: (on) => set('dim', on),
     watch: (on) => set('watching', on), // eyes on the screen, backs to us
+    wander: (pose) => { wandering = pose; draw() }, // the one that left its seat, null once it is back
     talk: (seat) => set('talking', seat), // this one turns around to answer
     countdown: (on) => set('countdown', on),
     clap: () => setFor('clapping', 2000),

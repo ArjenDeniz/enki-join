@@ -7,6 +7,7 @@ import CinemaHall from './components/CinemaHall.vue'
 import PixelIcon from './components/PixelIcon.vue'
 import SeatPopup from './components/SeatPopup.vue'
 import SubtitlePanel from './components/SubtitlePanel.vue'
+import WanderingBlob from './components/WanderingBlob.vue'
 import { headline, labels } from './invitation.js'
 import { loadGuests } from './seats.js'
 import { useFilm } from './useFilm.js'
@@ -15,6 +16,7 @@ const film = useFilm()
 const page = ref(null)
 const frame = ref(null)
 const gameButton = ref(null)
+const cinema = ref(null)
 loadGuests()
 
 // The bridge game takes the place of the film, which waits where it was.
@@ -57,10 +59,11 @@ onUnmounted(() => removeEventListener('resize', refit))
       <h1>{{ headline }}</h1>
       <BridgeGame v-if="film.held.game" @close="showGame(false)" />
       <template v-else>
-        <CinemaHall :film="film" />
+        <CinemaHall ref="cinema" :film="film" />
         <SubtitlePanel :film="film" @sit="film.held.seat = true" />
       </template>
     </main>
+    <WanderingBlob :film="film" :hall="cinema?.$el" :button="gameButton" />
     <SeatPopup v-if="film.held.seat" @close="film.held.seat = false" />
   </div>
   <ApplicationForm />

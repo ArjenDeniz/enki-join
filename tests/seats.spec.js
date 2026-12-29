@@ -74,6 +74,31 @@ test('a visitor paints a blob, takes a seat and stays seated', async ({ page }, 
   await expect(button(page, 'seat button')).toBeHidden()
 })
 
+test('the brush on the seat button keeps repainting its blob', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const seat = button(page, 'seat button')
+  const look = () => seat.locator('canvas').evaluate((c) => c.toDataURL())
+  const before = await look()
+  await seat.focus()
+  await expect.poll(look).not.toBe(before)
+  await seat.screenshot({ path: testInfo.outputPath('seat-button.png') })
+})
+
+test('the buttons below the film fit narrow phones', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone')
+  await page.goto('/')
+  for (const chapter of chapters) {
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 760 })
+      await expect(button(page, 'seat button')).toBeVisible()
+      const at = `${chapter.title} at ${width}`
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), at).toBe(width) // it refits after the resize
+      expect(await page.locator('.controls').evaluate((c) => c.scrollWidth - c.clientWidth), at).toBeLessThanOrEqual(0)
+    }
+    if (chapter !== chapters.at(-1)) await button(page, 'next').click()
+  }
+})
+
 test('every opening starts from another blob, and the film waits', async ({ page }) => {
   await openPopup(page)
   const seen = new Set()

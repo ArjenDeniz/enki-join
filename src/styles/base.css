@@ -5,7 +5,7 @@
 }
 
 body {
-  background: var(--aqua);
+  background: var(--off) url('../assets/background.svg') 50% 0 / 1080px;
   color: var(--off);
   font: 16px/1.5 var(--text);
   margin: 0;

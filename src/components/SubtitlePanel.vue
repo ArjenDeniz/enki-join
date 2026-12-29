@@ -2,6 +2,7 @@
 import { chapters, labels } from '../invitation.js'
 import { visitors } from '../seats.js'
 import { log } from '../trail.js'
+import SeatButton from './SeatButton.vue'
 
 const props = defineProps({ film: { type: Object, required: true } })
 defineEmits(['sit'])
@@ -39,7 +40,7 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
       <button type="button" class="arrow next" :aria-label="labels.next" :disabled="film.chapter === film.last" @click="film.goTo(film.chapter + 1)">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
       </button>
-      <button v-if="!visitors.seated" type="button" class="sit" @click="$emit('sit')">{{ labels['seat button'] }}</button>
+      <SeatButton v-if="!visitors.seated" :brief="film.chapter === film.last" @click="$emit('sit')" />
       <a v-if="film.chapter === film.last" class="button write" href="#why-enki" @click="log('write')">{{ labels['write button'] }}</a>
     </div>
   </section>
@@ -61,13 +62,16 @@ p + p { margin-top: 6px; }
 .arrow:disabled { cursor: default; opacity: 0.3; transform: none; }
 .arrow svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
 .count { font-size: 14px; font-variant-numeric: tabular-nums; }
-.write { background: var(--sun); color: var(--char); }
+.write { background: var(--sun); color: var(--char); white-space: nowrap; }
 .next { margin-right: auto; }
 .controls .button { margin-left: 8px; }
 
-/* On a phone both buttons fit once the count makes room. */
+/* On a phone both buttons fit once the count makes room and the seat button drops its words. */
 @media (max-width: 480px) {
-  .sit, .controls .button { padding: 0 12px; }
+  .controls .button { padding: 0 12px; }
   .last .count { display: none; }
+}
+@media (max-width: 340px) {
+  .count { display: none; }
 }
 </style>

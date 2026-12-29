@@ -13,7 +13,7 @@ Fun invitations for people who want to build with us at Enki.
 - Colours: #E63946, #1D3557, #FCBF49, #A8DADC, #F1FAEE, #2B2D42. Only the blobs that visitors paint may use others, from `PALETTES` in `src/hall/palette.js`.
 - Font: "Helvetica Neue", Helvetica, Arial, sans-serif
 - Pixelify Sans is allowed for the cinema and the bridge game (screen, signs, speech bubbles, short messages) and the main headline.
-- Playful. The background is one flat colour for now.
+- Playful. The background is a light tile of blobs (`src/assets/background.svg`) that repeats.
 - Works well on a phone.
 
 ## Run it

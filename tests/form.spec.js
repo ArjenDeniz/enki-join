@@ -39,6 +39,7 @@ test('the answers and the file reach us, also on a second try', async ({ page },
   await send(page)
   await expect(news(page)).toHaveText(labels['form sent'])
   await expect(field(page, 'form why')).toBeHidden()
+  await page.waitForTimeout(4000) // the blob has landed and cheered
   await page.screenshot({ path: testInfo.outputPath('sent.png') })
 
   expect(sent.files, 'the file is uploaded once').toEqual([{ path: expect.stringMatching(/^applications\/[0-9a-f]{20}\/my work\.zip$/), type: 'application/zip' }])
@@ -85,4 +86,28 @@ test('a wrong or too big file is turned away', async ({ page }) => {
   }
   await field(page, 'form file').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') })
   await expect(page.locator('#why-enki').getByRole('alert')).toHaveText('')
+})
+
+test('whoever took a seat is thanked by their own blob, everybody else by one of ours', async ({ page }) => {
+  await fakeFirebase(page, { firestore: [200, 200, 200] })
+  const pixels = (c) => [...c.getContext('2d').getImageData(0, 0, 16, 16).data].join()
+  const thanks = async () => {
+    await field(page, 'form why').fill(WHY)
+    await field(page, 'form email').fill('deniz@example.com')
+    await send(page)
+    await expect(news(page)).toHaveText(labels['form sent'])
+    return news(page).locator('canvas').evaluate(pixels)
+  }
+  await page.goto('/')
+  await page.getByRole('button', { name: labels['seat button'], exact: true }).click()
+  const popup = page.getByRole('dialog')
+  const mine = await popup.getByRole('application').evaluate(pixels)
+  await popup.getByRole('button', { name: labels['seat button'] }).click()
+  await expect(popup).toBeHidden()
+  expect(await thanks()).toBe(mine)
+
+  await page.reload()
+  const ours = await thanks()
+  expect(ours).toMatch(/[1-9]/)
+  expect(ours).not.toBe(mine)
 })

@@ -4,6 +4,7 @@ import { ACCEPT, fileType, MAX_FILE, sendApplication } from '../application.js'
 import { labels } from '../invitation.js'
 import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
+import ThankYou from './ThankYou.vue'
 
 const card = ref(null)
 const form = ref(null)
@@ -66,7 +67,7 @@ async function send() {
       <button :aria-disabled="state === 'sending'">{{ state === 'sending' ? labels['form sending'] : labels['form send'] }}</button>
       <p class="note">{{ labels['form note'] }}</p>
     </form>
-    <p class="news" role="status">{{ state === 'sent' ? labels['form sent'] : state === 'failed' ? labels['form failed'] : '' }}</p>
+    <p class="news" role="status"><ThankYou v-if="state === 'sent'" /><template v-else-if="state === 'failed'">{{ labels['form failed'] }}</template></p>
   </section>
 </template>
 

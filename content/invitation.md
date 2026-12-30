@@ -41,7 +41,7 @@ seat line: Your sentence (optional)
 seat note: Everyone who visits can see this.
 seat failed: That didn't go through. Please try again.
 quiet blob: (watching quietly)
-form title: Why Enki?
+form title: Let's meet
 form text: We don't want a CV or a cover letter. A short paragraph is enough.
 form why: Why Enki? (a short paragraph)
 form link: Something you've made (optional link)

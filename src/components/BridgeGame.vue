@@ -90,7 +90,7 @@ onUnmounted(() => {
           v-for="(p, i) in planks" :key="i" type="button" class="plank"
           :style="{ left: `${p.x}%`, top: `${p.y}%` }" :aria-label="`${labels.plank} ${i + 1}: ${p.text}`" @click="pick(i)"
         />
-        <p v-if="bubble" :key="picked" class="bubble" :style="{ left: `${Math.min(76, Math.max(24, bubble.x))}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
+        <p v-if="bubble" :key="picked" class="bubble" :style="{ left: `${Math.min(56, Math.max(24, bubble.x))}%`, top: `${bubble.y}%` }">{{ bubble.text }}</p>
         <button type="button" class="close" :aria-label="labels['game close']" @click="emit('close')"><PixelIcon name="close" /></button>
       </div>
 
@@ -152,7 +152,7 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
   box-shadow: 0 -3px 0 var(--navy), 0 3px 0 var(--navy), -3px 0 0 var(--navy), 3px 0 0 var(--navy);
   color: var(--navy);
   font: 500 clamp(12px, 2cqw, 20px)/1.25 var(--pixel);
-  max-width: 46%;
+  max-width: 46%; /* with its middle at 56% at most, it ends before the audience sign */
   overflow-wrap: break-word;
   padding: 6px 9px;
   pointer-events: none;
@@ -166,6 +166,7 @@ canvas { display: block; height: 100%; image-rendering: pixelated; width: 100%; 
 
 .close {
   background: color-mix(in srgb, var(--navy) 88%, transparent);
+  border-radius: 50%;
   height: 34px;
   min-height: 34px;
   padding: 0;
@@ -193,7 +194,7 @@ label { color: var(--sun); display: block; font: 700 15px/1.3 var(--text); margi
 input {
   background: var(--button);
   border: 1px solid var(--button-line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--off);
   flex: 1;
   font: 16px/1.5 var(--text);

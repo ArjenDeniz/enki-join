@@ -46,6 +46,7 @@ onUnmounted(() => clearTimeout(timer))
 }
 button {
   background: color-mix(in srgb, var(--navy) 88%, transparent);
+  border-radius: 50%;
   height: 34px;
   min-height: 34px;
   padding: 0;
@@ -54,7 +55,7 @@ button {
 }
 .tip {
   background: var(--off);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--navy);
   font: 500 14px/1 var(--text);
   opacity: 0;

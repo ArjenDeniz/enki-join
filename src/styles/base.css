@@ -17,7 +17,7 @@ button, .button {
   align-items: center;
   background: var(--button);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--off);
   cursor: pointer;
   display: inline-flex;

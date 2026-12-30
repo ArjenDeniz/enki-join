@@ -10,7 +10,7 @@ const LABELS = [
   'seat button', 'seat close', 'seat grid', 'palette', 'colour', 'eraser', 'seat line', 'seat note', 'seat failed', 'quiet blob',
   'form title', 'form text', 'form why', 'form link', 'form name', 'form email', 'form file', 'form file problem',
   'form send', 'form sending', 'form note', 'form sent', 'form failed',
-  'trail title', 'trail note', 'trail time', 'trail cut', 'trail arrived', 'trail back', 'trail away', 'trail returned',
+  'trail title', 'trail note', 'trail note sent', 'trail time', 'trail cut', 'trail arrived', 'trail back', 'trail away', 'trail returned',
   'trail play', 'trail pause', 'trail again', 'trail chapter', 'trail screen', 'trail end',
   'trail blob', 'trail projector', 'trail exit', 'trail clap', 'trail wave',
   'trail seat open', 'trail seat closed', 'trail seat',

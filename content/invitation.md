@@ -56,6 +56,7 @@ form sent: Thank you! We got your note.
 form failed: That didn't go through. Please try again.
 trail title: Your trail
 trail note: This stays in your browser until you press Send.
+trail note sent: This went along with your note. Anything new stays in your browser.
 trail time: Time here: {m} min {s} s
 trail cut: (the oldest lines made room for new ones)
 trail arrived: Arrived

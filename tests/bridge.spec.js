@@ -72,6 +72,14 @@ test('a phone held upright is asked to turn, and turned the whole game fits', as
   test.skip(testInfo.project.name !== 'phone')
   await openGame(page)
   await expect(page.getByText(labels['turn phone'])).toBeVisible()
+  // Our two planks take turns to speak, and neither may cover the sign behind them.
+  for (const plank of ['first plank', 'second plank']) {
+    const bubble = page.locator('.bubble', { hasText: labels[plank] })
+    await expect(bubble).toBeVisible()
+    await bubble.evaluate((b) => Promise.all(b.getAnimations().map((a) => a.finished)))
+    const [words, sign] = [await bubble.boundingBox(), await page.locator('.audience').boundingBox()]
+    expect(words.x + words.width, plank).toBeLessThanOrEqual(sign.x)
+  }
   await page.setViewportSize({ width: 760, height: 340 })
   await expect(page.getByText(labels['turn phone'])).toBeHidden()
   for (const part of ['.stage', 'main .card']) {

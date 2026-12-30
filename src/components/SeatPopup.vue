@@ -163,7 +163,7 @@ canvas:focus-visible + .cursor { display: block; }
 .tools { display: grid; gap: 12px; }
 .row { align-items: center; display: flex; gap: 6px; justify-content: space-between; }
 .top { gap: 12px; justify-content: flex-start; }
-.palette, .colour { border: 2px solid var(--button-line); flex: none; min-height: 0; padding: 0; transition: transform var(--spring); }
+.palette, .colour { border: 2px solid var(--button-line); border-radius: 50%; flex: none; min-height: 0; padding: 0; transition: transform var(--spring); }
 .palette { height: 40px; width: 40px; }
 .colour { height: 34px; width: 34px; }
 .colour svg { height: 16px; width: 16px; }
@@ -172,7 +172,7 @@ canvas:focus-visible + .cursor { display: block; }
 input {
   background: var(--button);
   border: 1px solid var(--button-line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--off);
   font: 16px/1.5 var(--text);
   height: 36px;

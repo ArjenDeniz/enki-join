@@ -10,9 +10,9 @@
   --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --pixel: "Pixelify Sans", var(--text);
 
+  --radius-xs: 8px; /* buttons and fields */
   --radius-sm: 15px;
   --radius-md: 20px;
-  --radius-pill: 100px;
 
   --panel: color-mix(in srgb, var(--char) 70%, var(--navy));
   --button: color-mix(in srgb, var(--off) 14%, transparent);

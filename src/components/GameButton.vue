@@ -19,7 +19,6 @@ const sag = (i) => 2 * Math.round(2 * Math.sin((Math.PI * (i + 0.5)) / words.len
 .bridge {
   --round: 9s;
   background: none;
-  border-radius: 8px;
   color: var(--navy);
   font: 700 17px/1 var(--pixel);
   gap: 8px;

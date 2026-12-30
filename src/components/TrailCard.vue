@@ -1,10 +1,11 @@
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { labels } from '../invitation.js'
 import { lineText, stamp, timeLine, trail } from '../trail.js'
 
 const list = ref(null)
 const time = ref(timeLine())
+const sent = computed(() => trail.lines.some((line) => line.text === labels['trail sent']))
 let clock
 
 const toEnd = () => { list.value.scrollTop = list.value.scrollHeight }
@@ -32,7 +33,7 @@ onUnmounted(() => clearInterval(clock))
       <li v-if="trail.cut">{{ labels['trail cut'] }}</li>
       <li v-for="(line, i) in trail.lines" :key="i"><span>{{ stamp(line.at) }}</span>{{ lineText(line) }}</li>
     </ol>
-    <p class="note">{{ labels['trail note'] }}</p>
+    <p class="note">{{ sent ? labels['trail note sent'] : labels['trail note'] }}</p>
   </section>
 </template>
 

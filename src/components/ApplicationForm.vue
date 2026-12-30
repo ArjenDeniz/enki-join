@@ -88,7 +88,7 @@ label { display: block; font-weight: 700; margin: 16px 0 6px; }
 input, textarea {
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--navy) 55%, transparent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   color: var(--char);
   display: block;
   font: 16px/1.4 var(--text);
@@ -105,7 +105,7 @@ input::placeholder { color: var(--char); opacity: 0.7; }
 .attach label {
   align-items: center;
   border: 1px dashed color-mix(in srgb, var(--navy) 55%, transparent);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--navy);
   cursor: pointer;
   display: inline-flex;
@@ -123,7 +123,7 @@ input::placeholder { color: var(--char); opacity: 0.7; }
 .attach svg { flex: none; height: 18px; width: 14px; }
 .problem:not(:empty) { font-weight: 700; margin-top: 6px; }
 
-button { background: var(--navy); border-radius: 8px; margin-top: 18px; padding: 0 18px; }
+button { background: var(--navy); margin-top: 18px; padding: 0 18px; }
 .note { font-size: 14px; margin-top: 10px; }
 .news:not(:empty) { font-weight: 700; margin-top: 12px; }
 </style>

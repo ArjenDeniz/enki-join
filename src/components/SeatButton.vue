@@ -41,7 +41,6 @@ onMounted(() => props.plain || watchEffect(() => {
 .seat {
   --dab: 5s;
   background: none;
-  border-radius: 8px;
   color: var(--navy);
   font: 700 17px/1 var(--pixel);
   gap: 6px;

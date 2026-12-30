@@ -32,6 +32,7 @@ test('what the visitor does shows in the trail and goes with the note', async ({
   const sent = await fakeFirebase(page)
   await lookAround(page)
   await expect(page.locator('.trail li')).toHaveText(DONE.map(line))
+  await expect(page.locator('.trail .note')).toHaveText(labels['trail note'])
   await page.locator('.trail').scrollIntoViewIfNeeded()
   await page.screenshot({ path: testInfo.outputPath('trail.png') })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'page scrolls sideways').toBeLessThanOrEqual(0)
@@ -41,6 +42,7 @@ test('what the visitor does shows in the trail and goes with the note', async ({
   await button(page, 'form send').click()
   await expect(page.locator('#why-enki').getByRole('status')).toHaveText(labels['form sent'])
   await expect(page.locator('.trail li').last()).toHaveText(line(said('sent')))
+  await expect(page.locator('.trail .note')).toHaveText(labels['trail note sent'])
 
   const texts = (list) => list.arrayValue.values.map((v) => v.stringValue)
   const [time, ...lines] = texts(sent.entries[0].fields.trail)

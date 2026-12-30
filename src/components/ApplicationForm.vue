@@ -3,6 +3,7 @@ import { nextTick, reactive, ref } from 'vue'
 import { ACCEPT, fileType, MAX_FILE, sendApplication } from '../application.js'
 import { labels } from '../invitation.js'
 import { log } from '../trail.js'
+import PixelIcon from './PixelIcon.vue'
 
 const card = ref(null)
 const form = ref(null)
@@ -57,7 +58,7 @@ async function send() {
       <div class="attach">
         <input id="file" type="file" :accept="ACCEPT" :aria-label="labels['form file']" aria-describedby="file-name file-problem" @change="choose">
         <label id="file-name" for="file" :class="{ chosen: file }">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.9-2.9l8.3-8.2" /></svg>
+          <PixelIcon name="clip" />
           <span>{{ file ? file.name : labels['form file'] }}</span>
         </label>
       </div>
@@ -119,7 +120,7 @@ input::placeholder { color: var(--char); opacity: 0.7; }
 .attach .chosen { background: var(--aqua); border-style: solid; }
 .attach input:focus-visible + label { outline: 2px solid var(--navy); outline-offset: 2px; }
 .attach span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.attach svg { fill: none; flex: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
+.attach svg { flex: none; height: 18px; width: 14px; }
 .problem:not(:empty) { font-weight: 700; margin-top: 6px; }
 
 button { background: var(--navy); border-radius: 8px; margin-top: 18px; padding: 0 18px; }

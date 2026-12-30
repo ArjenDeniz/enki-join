@@ -6,7 +6,8 @@ import { labels } from '../invitation.js'
 import PixelIcon from './PixelIcon.vue'
 
 // brief: beside another button, where a phone has no room for the words.
-defineProps({ brief: Boolean })
+// plain: only the stroke of paint, where the visitor's own blob is already in sight.
+const props = defineProps({ brief: Boolean, plain: Boolean })
 
 // A blob waits to be painted, and the brush gives it the next palette on every dab.
 const SIZE = 16
@@ -16,7 +17,7 @@ const canvas = ref(null)
 const dabs = ref(0)
 const colours = computed(() => looks[dabs.value % looks.length])
 
-onMounted(() => watchEffect(() => {
+onMounted(() => props.plain || watchEffect(() => {
   const ctx = canvas.value.getContext('2d')
   ctx.clearRect(0, 0, SIZE, SIZE)
   ctx.drawImage(makeGuest(blob, colours.value).front, 0, 0)
@@ -24,8 +25,8 @@ onMounted(() => watchEffect(() => {
 </script>
 
 <template>
-  <button type="button" class="seat" :class="{ brief }">
-    <span class="art" aria-hidden="true">
+  <button type="button" class="seat" :class="{ brief, plain }">
+    <span v-if="!plain" class="art" aria-hidden="true">
       <canvas ref="canvas" :width="SIZE" :height="SIZE" />
       <span class="brush" @animationiteration="dabs++">
         <PixelIcon name="brush" />
@@ -65,6 +66,8 @@ onMounted(() => watchEffect(() => {
   );
   transition: background-size 0.35s steps(10);
 }
+
+.plain { padding: 0 16px; }
 
 .art { align-self: flex-end; flex: none; height: 32px; position: relative; width: 42px; }
 canvas {
@@ -108,6 +111,6 @@ canvas {
   .brief .label { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
 }
 @media (max-width: 380px) {
-  .seat:not(.brief) { font-size: 15px; gap: 4px; padding: 0 10px 0 6px; }
+  .seat:not(.brief, .plain) { font-size: 15px; gap: 4px; padding: 0 10px 0 6px; }
 }
 </style>

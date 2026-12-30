@@ -2,6 +2,7 @@
 import { chapters, labels } from '../invitation.js'
 import { visitors } from '../seats.js'
 import { log } from '../trail.js'
+import PixelIcon from './PixelIcon.vue'
 import SeatButton from './SeatButton.vue'
 import WriteButton from './WriteButton.vue'
 
@@ -35,11 +36,11 @@ function reading(e, on) { if (e.pointerType === 'mouse') props.film.held.reading
     </div>
     <div class="controls" :class="{ last: film.chapter === film.last }">
       <button type="button" class="arrow" :aria-label="labels.previous" :disabled="film.chapter === 0" @click="film.goTo(film.chapter - 1)">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        <PixelIcon name="previous" />
       </button>
       <span class="count">{{ film.chapter + 1 }} / {{ chapters.length }}</span>
       <button type="button" class="arrow next" :aria-label="labels.next" :disabled="film.chapter === film.last" @click="film.goTo(film.chapter + 1)">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        <PixelIcon name="next" />
       </button>
       <SeatButton v-if="!visitors.seated" :brief="film.chapter === film.last" @click="$emit('sit')" />
       <WriteButton v-if="film.chapter === film.last" class="write" href="#why-enki" @click="log('write')" />
@@ -61,7 +62,7 @@ p + p { margin-top: 6px; }
 .controls { align-items: center; display: flex; margin: 6px 0 0 -8px; min-height: 36px; }
 .arrow { background: none; padding: 0; width: 32px; }
 .arrow:disabled { cursor: default; opacity: 0.3; transform: none; }
-.arrow svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
+.arrow svg { height: 14px; width: 10px; }
 .count { font-size: 14px; font-variant-numeric: tabular-nums; }
 .next { margin-right: auto; }
 .write { margin-left: 8px; }

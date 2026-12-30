@@ -6,6 +6,7 @@ import { labels } from '../invitation.js'
 import { MAX_LINE, takeSeat } from '../seats.js'
 import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
+import SeatButton from './SeatButton.vue'
 
 const emit = defineEmits(['close'])
 
@@ -115,11 +116,11 @@ function closed() {
           />
           <button type="button" class="colour" :aria-label="labels.eraser" :aria-pressed="colour === ERASER" @click="colour = ERASER"><PixelIcon name="eraser" /></button>
         </div>
+        <input v-model="line" type="text" :maxlength="MAX_LINE" autocomplete="off" :aria-label="labels['seat line']" :placeholder="labels['seat line']">
         <div class="row">
-          <input v-model="line" type="text" :maxlength="MAX_LINE" autocomplete="off" :aria-label="labels['seat line']" :placeholder="labels['seat line']">
-          <button class="main" :aria-disabled="state === 'sending' || empty">{{ labels['seat button'] }}</button>
+          <p role="status">{{ state === 'failed' ? labels['seat failed'] : labels['seat note'] }}</p>
+          <SeatButton plain type="submit" class="sit" :aria-disabled="state === 'sending' || empty" />
         </div>
-        <p role="status">{{ state === 'failed' ? labels['seat failed'] : labels['seat note'] }}</p>
       </div>
     </form>
   </dialog>
@@ -173,16 +174,15 @@ input {
   border: 1px solid var(--button-line);
   border-radius: var(--radius-pill);
   color: var(--off);
-  flex: 1;
   font: 16px/1.5 var(--text);
   height: 36px;
   min-width: 0;
   padding: 0 14px;
 }
 input::placeholder { color: var(--off); opacity: 0.75; }
-.main { background: var(--sun); color: var(--char); flex: none; min-height: 36px; }
+.sit { flex: none; }
 [aria-disabled="true"] { opacity: 0.5; }
-p { font-size: 13px; line-height: 1.35; text-align: center; }
+p { font-size: 13px; line-height: 1.35; text-wrap: balance; }
 
 /* A phone held sideways has room beside the drawing, not below it. */
 @media (max-height: 500px) and (min-width: 560px) {

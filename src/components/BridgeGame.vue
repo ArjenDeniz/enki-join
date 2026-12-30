@@ -6,6 +6,7 @@ import { labels } from '../invitation.js'
 import { reducedMotion } from '../motion.js'
 import { log } from '../trail.js'
 import PixelIcon from './PixelIcon.vue'
+import WriteButton from './WriteButton.vue'
 
 const emit = defineEmits(['close', 'write'])
 
@@ -108,7 +109,7 @@ onUnmounted(() => {
         </div>
         <div class="row">
           <button type="button" @click="again">{{ labels['build again'] }}</button>
-          <button type="button" class="main" @click="emit('write')">{{ labels['write button'] }}</button>
+          <WriteButton @click="emit('write')" />
         </div>
       </div>
     </div>
@@ -206,7 +207,7 @@ input::placeholder { color: var(--off); opacity: 0.75; }
 .main { background: var(--sun); color: var(--char); }
 .finish { align-items: center; display: flex; gap: 10px; justify-content: space-between; padding: 10px 12px 10px 18px; }
 .news { font: 700 18px/1.25 var(--pixel); }
-.note { font-size: 13px; line-height: 1.35; margin-top: 2px; }
+.note { font-size: 13px; line-height: 1.35; margin-top: 2px; text-wrap: balance; }
 
 .turn { display: none; }
 

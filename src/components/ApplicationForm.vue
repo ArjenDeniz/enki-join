@@ -122,7 +122,7 @@ input::placeholder { color: var(--char); opacity: 0.7; }
 .attach svg { fill: none; flex: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 16px; }
 .problem:not(:empty) { font-weight: 700; margin-top: 6px; }
 
-button { background: var(--navy); margin-top: 18px; padding: 0 18px; }
+button { background: var(--navy); border-radius: 8px; margin-top: 18px; padding: 0 18px; }
 .note { font-size: 14px; margin-top: 10px; }
 .news:not(:empty) { font-weight: 700; margin-top: 12px; }
 </style>

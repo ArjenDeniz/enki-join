@@ -4,12 +4,12 @@ import logo from './assets/enki-logo.svg'
 import ApplicationForm from './components/ApplicationForm.vue'
 import BridgeGame from './components/BridgeGame.vue'
 import CinemaHall from './components/CinemaHall.vue'
-import PixelIcon from './components/PixelIcon.vue'
+import GameButton from './components/GameButton.vue'
 import SeatPopup from './components/SeatPopup.vue'
 import SubtitlePanel from './components/SubtitlePanel.vue'
 import TrailCard from './components/TrailCard.vue'
 import WanderingBlob from './components/WanderingBlob.vue'
-import { headline, labels } from './invitation.js'
+import { headline } from './invitation.js'
 import { loadGuests } from './seats.js'
 import { log } from './trail.js'
 import { useFilm } from './useFilm.js'
@@ -28,7 +28,7 @@ async function showGame(on) {
   await nextTick()
   if (on) return
   fit()
-  gameButton.value.focus()
+  gameButton.value.$el.focus()
 }
 
 // From the finished bridge straight to the form.
@@ -64,9 +64,7 @@ onUnmounted(() => removeEventListener('resize', refit))
 <template>
   <div ref="page" class="page">
     <img class="logo" :src="logo" alt="Enki" width="308" height="131">
-    <button v-if="!film.held.game" ref="gameButton" type="button" class="play" @click="showGame(true)">
-      <PixelIcon name="game" />{{ labels['game button'] }}
-    </button>
+    <GameButton v-if="!film.held.game" ref="gameButton" class="play" @click="showGame(true)" />
     <main ref="frame" class="frame">
       <h1>{{ headline }}</h1>
       <BridgeGame v-if="film.held.game" @close="showGame(false)" @write="write" />
@@ -75,7 +73,7 @@ onUnmounted(() => removeEventListener('resize', refit))
         <SubtitlePanel :film="film" @sit="film.held.seat = true" />
       </template>
     </main>
-    <WanderingBlob :film="film" :hall="cinema?.$el" :button="gameButton" />
+    <WanderingBlob :film="film" :hall="cinema?.$el" :button="gameButton?.$el" />
     <SeatPopup v-if="film.held.seat" @close="film.held.seat = false" />
   </div>
   <ApplicationForm />
@@ -85,8 +83,7 @@ onUnmounted(() => removeEventListener('resize', refit))
 <style scoped>
 .page { padding: 16px; position: relative; }
 .logo { display: block; height: auto; width: 84px; }
-.play { background: var(--navy); gap: 8px; position: absolute; right: 16px; top: 20px; }
-.play svg { height: 13px; width: 18px; }
+.play { position: absolute; right: 16px; top: 20px; }
 .frame {
   background: var(--navy);
   border-radius: var(--radius-md);
